@@ -1,0 +1,265 @@
+{
+  "_provenance": {
+    "sources_md": [
+      "docs/08_implementation.md",
+      "docs/05_evaluation.md",
+      "docs/04_training.md",
+      "docs/11_AI_Usage.md"
+    ]
+  },
+  "files": [
+    {
+      "path": "config.json",
+      "sha256": "7619a985cb3382cca75c4c90fb70a9a8de4729498ca8e8fab2c2c50d5846ae24",
+      "bytes": 301,
+      "origin": "generated",
+      "sources_md": [
+        "docs/08_implementation.md",
+        "docs/05_evaluation.md",
+        "docs/04_training.md",
+        "docs/11_AI_Usage.md"
+      ]
+    },
+    {
+      "path": "environment.json",
+      "sha256": "635b0fc9d8e7b34944702ca13d037dcd463e544be0da6c46d5ed04cc3b29a8d2",
+      "bytes": 557,
+      "origin": "generated",
+      "sources_md": [
+        "docs/08_implementation.md",
+        "docs/05_evaluation.md",
+        "docs/04_training.md",
+        "docs/11_AI_Usage.md"
+      ]
+    },
+    {
+      "path": "events.jsonl",
+      "sha256": "79f8c104a6b4360a4414b55264d70fd01b3d1a718295e56395e2e794bec931a0",
+      "bytes": 351,
+      "origin": "generated",
+      "sources_md": [
+        "docs/08_implementation.md",
+        "docs/05_evaluation.md",
+        "docs/04_training.md",
+        "docs/11_AI_Usage.md"
+      ]
+    },
+    {
+      "path": "inference.json",
+      "sha256": "7195cb9d83abffda1e40d403c811492afa638483b947a67c1ef66056ea3671c7",
+      "bytes": 547,
+      "origin": "generated",
+      "sources_md": [
+        "docs/08_implementation.md",
+        "docs/05_evaluation.md",
+        "docs/04_training.md",
+        "docs/11_AI_Usage.md"
+      ]
+    },
+    {
+      "path": "python.log",
+      "sha256": "9136be951ad441a9e367f9fa526d0f455b6dcaab4057e64c03f7adaaec95b6f6",
+      "bytes": 95,
+      "origin": "generated",
+      "sources_md": [
+        "docs/08_implementation.md",
+        "docs/05_evaluation.md",
+        "docs/04_training.md",
+        "docs/11_AI_Usage.md"
+      ]
+    },
+    {
+      "path": "run.json",
+      "sha256": "0baf2badd9520ae1bc08ac1af7092cf4d8efee3900a963903115dec86e84afea",
+      "bytes": 471,
+      "origin": "generated",
+      "sources_md": [
+        "docs/08_implementation.md",
+        "docs/05_evaluation.md",
+        "docs/04_training.md",
+        "docs/11_AI_Usage.md"
+      ]
+    },
+    {
+      "path": "source_snapshot/docs/01_lab_3_description.md",
+      "sha256": "747dc47e6c1c14f20f5e31d91fbbbfce21e0370407a4ffa853e3c841c32f7935",
+      "bytes": 4925,
+      "origin": "C:\\Users\\Legion\\Desktop\\TÀI LIỆU HỌC\\Lab\\Lab 3\\docs\\01_lab_3_description.md",
+      "sources_md": [
+        "docs/08_implementation.md",
+        "docs/05_evaluation.md",
+        "docs/04_training.md",
+        "docs/11_AI_Usage.md"
+      ]
+    },
+    {
+      "path": "source_snapshot/docs/02_data.md",
+      "sha256": "808efb152ede38fee7e84be6aa5d65bc578aa8931cd1604439ddd061e1be4ec4",
+      "bytes": 3352,
+      "origin": "C:\\Users\\Legion\\Desktop\\TÀI LIỆU HỌC\\Lab\\Lab 3\\docs\\02_data.md",
+      "sources_md": [
+        "docs/08_implementation.md",
+        "docs/05_evaluation.md",
+        "docs/04_training.md",
+        "docs/11_AI_Usage.md"
+      ]
+    },
+    {
+      "path": "source_snapshot/docs/03_model.md",
+      "sha256": "65c2666cdaf0fc0bc15a709fd072a30c27ddfc5fa059bad9c8d487e3b715a427",
+      "bytes": 11553,
+      "origin": "C:\\Users\\Legion\\Desktop\\TÀI LIỆU HỌC\\Lab\\Lab 3\\docs\\03_model.md",
+      "sources_md": [
+        "docs/08_implementation.md",
+        "docs/05_evaluation.md",
+        "docs/04_training.md",
+        "docs/11_AI_Usage.md"
+      ]
+    },
+    {
+      "path": "source_snapshot/docs/04_training.md",
+      "sha256": "5b9ed4a37e912de213771adb323f9ac15b74d91f0b94193a5b8cd3e626bc1bfd",
+      "bytes": 6321,
+      "origin": "C:\\Users\\Legion\\Desktop\\TÀI LIỆU HỌC\\Lab\\Lab 3\\docs\\04_training.md",
+      "sources_md": [
+        "docs/08_implementation.md",
+        "docs/05_evaluation.md",
+        "docs/04_training.md",
+        "docs/11_AI_Usage.md"
+      ]
+    },
+    {
+      "path": "source_snapshot/docs/05_evaluation.md",
+      "sha256": "04957ad5eaf6734d0d08e7c9af52edd67301dfba830650ab241885644573e1d3",
+      "bytes": 5960,
+      "origin": "C:\\Users\\Legion\\Desktop\\TÀI LIỆU HỌC\\Lab\\Lab 3\\docs\\05_evaluation.md",
+      "sources_md": [
+        "docs/08_implementation.md",
+        "docs/05_evaluation.md",
+        "docs/04_training.md",
+        "docs/11_AI_Usage.md"
+      ]
+    },
+    {
+      "path": "source_snapshot/docs/08_implementation.md",
+      "sha256": "b892283269bb94cde2682ca0231d6dffedf96f1197a15fa97f7c1672034f5bf6",
+      "bytes": 20362,
+      "origin": "C:\\Users\\Legion\\Desktop\\TÀI LIỆU HỌC\\Lab\\Lab 3\\docs\\08_implementation.md",
+      "sources_md": [
+        "docs/08_implementation.md",
+        "docs/05_evaluation.md",
+        "docs/04_training.md",
+        "docs/11_AI_Usage.md"
+      ]
+    },
+    {
+      "path": "source_snapshot/docs/11_AI_Usage.md",
+      "sha256": "783cd6fff0aafbb9f52fbc94dcb36218216aa1afd8677efdd9c242ac4da8b149",
+      "bytes": 10776,
+      "origin": "C:\\Users\\Legion\\Desktop\\TÀI LIỆU HỌC\\Lab\\Lab 3\\docs\\11_AI_Usage.md",
+      "sources_md": [
+        "docs/08_implementation.md",
+        "docs/05_evaluation.md",
+        "docs/04_training.md",
+        "docs/11_AI_Usage.md"
+      ]
+    },
+    {
+      "path": "source_snapshot/lab3.py",
+      "sha256": "e7f8740f695dd27c79135bc4bc7bdb800f482f63f952402833e280a3389d0bc2",
+      "bytes": 36597,
+      "origin": "C:\\Users\\Legion\\Desktop\\TÀI LIỆU HỌC\\Lab\\Lab 3\\lab3.py",
+      "sources_md": [
+        "docs/08_implementation.md",
+        "docs/05_evaluation.md",
+        "docs/04_training.md",
+        "docs/11_AI_Usage.md"
+      ]
+    },
+    {
+      "path": "source_snapshot/Lab_3 (1).ipynb",
+      "sha256": "d19e51341d40b3a33dc5462ae3dd62b62e27ff8f898ed4eb96c17ac6a4db8995",
+      "bytes": 89720,
+      "origin": "C:\\Users\\Legion\\Desktop\\TÀI LIỆU HỌC\\Lab\\Lab 3\\Lab_3 (1).ipynb",
+      "sources_md": [
+        "docs/08_implementation.md",
+        "docs/05_evaluation.md",
+        "docs/04_training.md",
+        "docs/11_AI_Usage.md"
+      ]
+    },
+    {
+      "path": "source_snapshot/notebook_helpers.py",
+      "sha256": "480fdf836ce8c87cf6755c3872e3247f796f7c2cb1e10a9089657c5557ea56d7",
+      "bytes": 12810,
+      "origin": "C:\\Users\\Legion\\Desktop\\TÀI LIỆU HỌC\\Lab\\Lab 3\\notebook_helpers.py",
+      "sources_md": [
+        "docs/08_implementation.md",
+        "docs/05_evaluation.md",
+        "docs/04_training.md",
+        "docs/11_AI_Usage.md"
+      ]
+    },
+    {
+      "path": "source_snapshot/reporting.py",
+      "sha256": "2e3ce28d88525f8719b4c6a541cd53c22e4946776b553e7890a524c5f20bd705",
+      "bytes": 12015,
+      "origin": "C:\\Users\\Legion\\Desktop\\TÀI LIỆU HỌC\\Lab\\Lab 3\\reporting.py",
+      "sources_md": [
+        "docs/08_implementation.md",
+        "docs/05_evaluation.md",
+        "docs/04_training.md",
+        "docs/11_AI_Usage.md"
+      ]
+    },
+    {
+      "path": "SOURCES.md",
+      "sha256": "434d4d9c0bb308add7970afa4d75b1d89cd448c46312d5c855942c78fe63bc9e",
+      "bytes": 356,
+      "origin": "generated",
+      "sources_md": [
+        "docs/08_implementation.md",
+        "docs/05_evaluation.md",
+        "docs/04_training.md",
+        "docs/11_AI_Usage.md"
+      ]
+    },
+    {
+      "path": "stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "origin": "generated",
+      "sources_md": [
+        "docs/08_implementation.md",
+        "docs/05_evaluation.md",
+        "docs/04_training.md",
+        "docs/11_AI_Usage.md"
+      ]
+    },
+    {
+      "path": "stdout.log",
+      "sha256": "dcdca8c4bd9f29bdb8090767f28fcc006a7b29290e870c01947ddcdc07d34c86",
+      "bytes": 218,
+      "origin": "generated",
+      "sources_md": [
+        "docs/08_implementation.md",
+        "docs/05_evaluation.md",
+        "docs/04_training.md",
+        "docs/11_AI_Usage.md"
+      ]
+    },
+    {
+      "path": "summary.md",
+      "sha256": "d382b3f747b5cb9521b0daae8a20277bf2c69efca93c8a2e969f6d111252b07b",
+      "bytes": 583,
+      "origin": "generated",
+      "sources_md": [
+        "docs/08_implementation.md",
+        "docs/05_evaluation.md",
+        "docs/04_training.md",
+        "docs/11_AI_Usage.md"
+      ]
+    }
+  ],
+  "note": "Manifest excludes itself."
+}

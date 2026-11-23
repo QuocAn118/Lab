@@ -1,0 +1,147 @@
+{
+  "generated_at": "2026-11-20T21:51:02.675521+07:00",
+  "generated_by": "OpenAI Codex",
+  "sources_md": [
+    "docs/docs demo/huong_dan_trinh_bay.md",
+    "docs/08_implementation.md",
+    "docs/01_lab_3_description.md",
+    "docs/02_data.md",
+    "docs/03_model.md",
+    "docs/04_training.md",
+    "docs/05_evaluation.md",
+    "docs/07_demo.md",
+    "docs/10_sources.md",
+    "docs/11_AI_Usage.md",
+    "docs/12_traceability.md",
+    "docs/docs demo/word-20261120/SOURCES.md"
+  ],
+  "sources_sha256": {
+    "docs/docs demo/huong_dan_trinh_bay.md": "0ee563b804253e50d9fff595c3a1ea79d5f6285861e8e1eb40e8eb51d6250976",
+    "docs/08_implementation.md": "b892283269bb94cde2682ca0231d6dffedf96f1197a15fa97f7c1672034f5bf6",
+    "docs/01_lab_3_description.md": "747dc47e6c1c14f20f5e31d91fbbbfce21e0370407a4ffa853e3c841c32f7935",
+    "docs/02_data.md": "808efb152ede38fee7e84be6aa5d65bc578aa8931cd1604439ddd061e1be4ec4",
+    "docs/03_model.md": "65c2666cdaf0fc0bc15a709fd072a30c27ddfc5fa059bad9c8d487e3b715a427",
+    "docs/04_training.md": "5b9ed4a37e912de213771adb323f9ac15b74d91f0b94193a5b8cd3e626bc1bfd",
+    "docs/05_evaluation.md": "04957ad5eaf6734d0d08e7c9af52edd67301dfba830650ab241885644573e1d3",
+    "docs/07_demo.md": "77d3c4f156d3f61544dc91685750fc2e592ab448512c33c3ea073e2520bb664d",
+    "docs/10_sources.md": "70d5ed0bc232d31654d39b376cbb35ae014962d49be4ba2757129c738d5840b3",
+    "docs/11_AI_Usage.md": "783cd6fff0aafbb9f52fbc94dcb36218216aa1afd8677efdd9c242ac4da8b149",
+    "docs/12_traceability.md": "5961d7e68fca0aa9d2ae49c24d36a23897be32769264f06025f8fa610eab3433",
+    "docs/docs demo/word-20261120/SOURCES.md": "cd65f2eb08df67c1ad87a485635b6dd70756bfdb418ea843a9a0e10c479f3ec5"
+  },
+  "evidence": {
+    "metrics": "outputs/full-rerun-20261120-2131/metrics.json",
+    "metrics_sha256": "542be4e64862e8a8284b0f291d007bf1b495caedaf2a295fd871fe431a06e83a",
+    "report": "report/cli-full-20261120-213138-649624",
+    "new_model_demo": "report/cli-demo-20261120-213851-970589"
+  },
+  "files": [
+    {
+      "path": "Lab_3_huong_dan_day_du.docx",
+      "bytes": 62154,
+      "sha256": "1cbd4d3507575b0a22c3d108de51fa92cf9436971c27e58dc250d7486a9cf0e3",
+      "pages": 15,
+      "sources_md": [
+        "docs/docs demo/huong_dan_trinh_bay.md",
+        "docs/08_implementation.md",
+        "docs/01_lab_3_description.md",
+        "docs/02_data.md",
+        "docs/03_model.md",
+        "docs/04_training.md",
+        "docs/05_evaluation.md",
+        "docs/07_demo.md",
+        "docs/10_sources.md",
+        "docs/11_AI_Usage.md",
+        "docs/12_traceability.md",
+        "docs/docs demo/word-20261120/SOURCES.md"
+      ],
+      "experiment": "outputs/full-rerun-20261120-2131",
+      "visual_review": {
+        "status": "PASS",
+        "reviewer": "OpenAI Codex",
+        "pages_inspected": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "renderer": "Word read-only PDF export and canonical render_docx.py rasterizer using bundled Poppler",
+        "page_png_sha256": {
+          "page-1.png": "17c29370ab2e1adf7588ee27cfaa15a8e24524bd0182b2f82dd0e2103e1318a0",
+          "page-10.png": "7b5b6df4f4485b0c7c6da915c55330ad36cbb525cd8cafbee49898bce281c908",
+          "page-11.png": "1ae21e2c0a5af7f49bcaf734257aca7d92ce07d625b0dbcb92aeea58c823baf3",
+          "page-12.png": "6b4d3f54b5efaab1f30287cbe9fdde18ac6e75b665b93390b4ef5b562d60ec4d",
+          "page-13.png": "5de8d48c8f913f2a7d131a0e3ddfb5b44f4722efa7da9c2d982dbb13c8560b8d",
+          "page-14.png": "a7fb3366977f3438af57c2355f4d7086c43038099eeaf4effbc8e9423df9d5ba",
+          "page-15.png": "964d3d1857ac760d10dd747ece3abc53fd52ed5a96c171e9afd52219e14d4f06",
+          "page-2.png": "14f1e607faeca789282448c3f9bc427e0a19f6e5d2d3ecdac5beb3d08ad62cd8",
+          "page-3.png": "3c64b9fff6daacb6561ddd808a7541fa359a11dc69b4615de6a1555ea60be6fa",
+          "page-4.png": "80e464987aa5ef13d91ee34e2c846fb75953cfabc20606c594205838183c67af",
+          "page-5.png": "2bcd706ba81a4148e33b22d46545dab935910ef7c1cbea2bf989074a3e4f5f23",
+          "page-6.png": "a8ce2831eecae54430afe2a5779e90131f5bf078156c459c7be98e5f33c05d48",
+          "page-7.png": "e6bca6ea7e7ba29d0a72cde95597ff932c497ebefbb09d95826b2616583e84a2",
+          "page-8.png": "31c9103b8b6f503af8f58965082ca737e9182dfd62404193c28b2a1381f050e2",
+          "page-9.png": "baae5b0262ebf578279fc102f015db8f9564588c456f28d772c2d360496c4c97"
+        }
+      },
+      "structural_check": "OOXML ZIP valid; Title border removed; full-run metrics and paths checked"
+    },
+    {
+      "path": "Lab_3_tom_tat_trinh_bay.docx",
+      "bytes": 43841,
+      "sha256": "18bc91449e5d6641bbcb6518b6e9db8b05cb0accd515b514a360562bc0ce69ae",
+      "pages": 5,
+      "sources_md": [
+        "docs/docs demo/huong_dan_trinh_bay.md",
+        "docs/08_implementation.md",
+        "docs/01_lab_3_description.md",
+        "docs/02_data.md",
+        "docs/03_model.md",
+        "docs/04_training.md",
+        "docs/05_evaluation.md",
+        "docs/07_demo.md",
+        "docs/10_sources.md",
+        "docs/11_AI_Usage.md",
+        "docs/12_traceability.md",
+        "docs/docs demo/word-20261120/SOURCES.md"
+      ],
+      "experiment": "outputs/full-rerun-20261120-2131",
+      "visual_review": {
+        "status": "PASS",
+        "reviewer": "OpenAI Codex",
+        "pages_inspected": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "renderer": "Word read-only PDF export and canonical render_docx.py rasterizer using bundled Poppler",
+        "page_png_sha256": {
+          "page-1.png": "26538d2cd65840f234f4229f6461c01d21c214c5451d7a25e4a14439449a2c46",
+          "page-2.png": "d27d9271210eff685291e95b8fdd3f8f3d5c69da9b5311317011b51178f4e1c7",
+          "page-3.png": "55b7d50c950589dad2c4c502d483e1c13342ff49abe8bfbd7b3a8bb373995add",
+          "page-4.png": "15dbb6428846ead1cb6fddecec428900576a9e80c096d7ac696accc9c54e138a",
+          "page-5.png": "d079abfd9c17cc9bf12cb943ac6617a2a2ed9f44276e9e427aaab45470d2ecd2"
+        }
+      },
+      "structural_check": "OOXML ZIP valid; Title border removed; full-run metrics and paths checked"
+    }
+  ],
+  "limits": [
+    "No notebook Run All rerun",
+    "No Colab T4 rerun",
+    "Historical artifacts preserved"
+  ]
+}

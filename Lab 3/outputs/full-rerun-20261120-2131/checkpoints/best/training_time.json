@@ -1,0 +1,24 @@
+{
+  "_provenance": {
+    "sources_md": [
+      "docs/08_implementation.md",
+      "docs/11_AI_Usage.md",
+      "docs/02_data.md",
+      "docs/03_model.md",
+      "docs/04_training.md",
+      "docs/05_evaluation.md",
+      "docs/07_demo.md"
+    ],
+    "generated_at_utc": "2026-11-20T14:37:32.355932+00:00"
+  },
+  "scope": "checkpoint",
+  "checkpoint": "best",
+  "epoch": 2.0,
+  "step": 2500,
+  "started_at": "2026-11-20T14:31:53.005099+00:00",
+  "saved_at": "2026-11-20T14:35:38.944838+00:00",
+  "elapsed_train_seconds": 225.93921599999885,
+  "epoch_seconds": 112.31671040001675,
+  "total_train_seconds": 339.10534079998615,
+  "training_ended_at": "2026-11-20T14:37:32.111199+00:00"
+}

@@ -8,8 +8,8 @@
 | Created date | Chưa xác nhận |
 | Created by | HoangDang (Nguyễn Hoàng Đăng) |
 | Ghi nhận Git đầu tiên | 2026-11-06T22:10:18+07:00 ; HoangDang ; 77cd208 |
-| Last updated | 2026-11-14T09:34:25+07:00 |
-| Updated by | OpenAI Codex (chuẩn hóa theo yêu cầu chủ dự án) |
+| Last updated | 2026-11-20T21:48:30+07:00 |
+| Updated by | OpenAI Codex (ghi truy vết hướng dẫn trình bày codebase) |
 | Phạm vi | Tài liệu đang dùng; phân biệt đặc tả, code hiện có và kiểm chứng runtime |
 
 | Yêu cầu | Nguồn Markdown | Triển khai | Kiểm chứng |
@@ -79,6 +79,23 @@ Căn cứ yêu cầu truy nguồn được ghi nhận tại `11_AI_Usage.md` §1
 | Tính toàn vẹn | 11_AI_Usage.md §2; 08_implementation.md §11 | Notebook và artifact lịch sử giữ nguyên byte so với trước chỉnh; kết quả tại 06_verification.md §8 |
 
 Các nguồn trong bảng nhập Quốc An bên trên được giữ theo tên gốc của nhánh; vị trí hiện hành là `docs/docs demo/<tên-file>`. Bảy file đó và notebook Lab_3_quocan.ipynb giữ vai trò tham khảo; notebook Lab_3_colab.ipynb là bản điều phối pipeline src/ có output T4 lịch sử. Hướng dẫn trình bày trong docs demo vẫn thuộc bản chính.
+
+## Hướng dẫn trình bày codebase ngày 2026-11-20
+
+| Phạm vi | Căn cứ | File / bằng chứng |
+| --- | --- | --- |
+| Bản đồ file, luồng nguồn/đích và giải thích code | Yêu cầu trình bày toàn bộ Lab 3 ngày 2026-11-21; 08_implementation.md §12; đặc tả 01–07 | docs/docs demo/huong_dan_trinh_bay.md §8–13; đối chiếu notebook, notebook_helpers.py, reporting.py, lab3.py, src/ và config hiện có |
+| Lệnh chạy, kịch bản và câu hỏi ôn tập | 08_implementation.md §12; README; 06_verification.md; tài liệu Quốc An riêng | Hướng dẫn §14–17; giữ phân biệt bản chính/tham khảo và inference/train/evaluate |
+| Kiểm tra demo local mới | 07_demo.md; 03_model.md; không thay kết quả full cũ | report/cli-demo-20261120-210357-510204/: config, demo.json, run, snapshot và manifest; hai câu POSITIVE/NEGATIVE |
+| Khai nguồn phần bổ sung | 11_AI_Usage.md §2 | Mục Nguồn và phạm vi của hướng dẫn và khai báo AI ngày 2026-11-20; chỉ sửa tài liệu đang dùng, không sửa code/notebook/artifact lịch sử |
+| Kiểm tra phần bàn giao | README và 06_verification.md; lệnh trong hướng dẫn §14 | 46 test đạt; nguồn 41 file/8 ô code PASS; report demo 21 file khớp hash; 55 liên kết nội bộ trong bốn tài liệu sửa tồn tại; giới hạn tại hướng dẫn §17 |
+
+## Chạy full mới và hai bản Word ngày 2026-11-20
+
+| Yêu cầu | Căn cứ | Đích và kiểm chứng |
+| --- | --- | --- |
+| Một lượt full training mới từ pretrained | 08_implementation.md §13; 02_data.md; 04_training.md; 05_evaluation.md | outputs/full-rerun-20261120-2131/ và report/cli-full-20261120-213138-649624; completed, 3 epochs/3.750 steps, test 25.000 accuracy 90,94%; 48 artifact/40 file report khớp hash |
+| Bản Word đầy đủ và bản Word tóm gọn | 08_implementation.md §13; docs demo/huong_dan_trinh_bay.md | docs/docs demo/word-20261120/: hai DOCX 15/5 trang, SOURCES.md và manifest; đã render/kiểm toàn bộ trang, OOXML và số liệu; không sửa source thực thi |
 
 ## Nguồn và phạm vi
 

@@ -1,0 +1,70 @@
+{
+  "_provenance": {
+    "sources_md": [
+      "docs/08_implementation.md",
+      "docs/11_AI_Usage.md",
+      "docs/02_data.md",
+      "docs/03_model.md",
+      "docs/04_training.md",
+      "docs/05_evaluation.md",
+      "docs/07_demo.md"
+    ],
+    "generated_at_utc": "2026-11-20T14:37:32.111199+00:00"
+  },
+  "scope": "run",
+  "status": "completed",
+  "started_at": "2026-11-20T14:31:53.005099+00:00",
+  "ended_at": "2026-11-20T14:37:32.111199+00:00",
+  "total_train_seconds": 339.10534079998615,
+  "epochs": [
+    {
+      "epoch": 1.0,
+      "step": 1250,
+      "val_loss": 0.23800307512283325,
+      "val_accuracy": 0.9096,
+      "val_f1_macro": 0.9095902212783334,
+      "val_f1_binary": 0.9086499595796281,
+      "val_precision": 0.9183006535947712,
+      "val_recall": 0.8992,
+      "epoch_wall_seconds": 113.50573200001963,
+      "best_val_acc": true,
+      "best_val_loss": true,
+      "stale_evaluations": 0,
+      "early_stopping_triggered": false,
+      "early_stopped": false
+    },
+    {
+      "epoch": 2.0,
+      "step": 2500,
+      "val_loss": 0.2579088807106018,
+      "val_accuracy": 0.9142,
+      "val_f1_macro": 0.9141676961541245,
+      "val_f1_binary": 0.9125025494595146,
+      "val_precision": 0.9309196837286725,
+      "val_recall": 0.8948,
+      "epoch_wall_seconds": 112.5136967000144,
+      "best_val_acc": true,
+      "best_val_loss": false,
+      "stale_evaluations": 1,
+      "early_stopping_triggered": false,
+      "early_stopped": false
+    },
+    {
+      "epoch": 3.0,
+      "step": 3750,
+      "val_loss": 0.3400062918663025,
+      "val_accuracy": 0.9132,
+      "val_f1_macro": 0.9131997777914311,
+      "val_f1_binary": 0.9130608974358975,
+      "val_precision": 0.9145264847512039,
+      "val_recall": 0.9116,
+      "epoch_wall_seconds": 112.9655756999855,
+      "best_val_acc": false,
+      "best_val_loss": false,
+      "stale_evaluations": 2,
+      "early_stopping_triggered": true,
+      "early_stopped": false
+    }
+  ],
+  "note": "Elapsed wall time for trainer.train(), before final model export/test."
+}

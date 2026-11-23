@@ -8,8 +8,8 @@
 | Created date | Chưa xác nhận |
 | Created by | HoangDang (Nguyễn Hoàng Đăng) |
 | Ghi nhận Git đầu tiên | 2026-11-06T21:05:06+07:00 ; HoangDang ; d108ed4 |
-| Last updated | 2026-11-14T09:34:25+07:00 |
-| Updated by | OpenAI Codex (chuẩn hóa theo yêu cầu chủ dự án) |
+| Last updated | 2026-11-20T21:48:30+07:00 |
+| Updated by | OpenAI Codex (full run mới và hai bản Word theo yêu cầu) |
 | Phạm vi | Tài liệu đang dùng; phân biệt đặc tả, code hiện có và kiểm chứng runtime |
 
 ## 1. Yêu cầu và quyết định đã chốt
@@ -131,6 +131,18 @@ Bộ `docs/01_`–`docs/12_` là đặc tả chính, theo xác nhận của ch�
 Phạm vi hoàn thiện gồm README, toàn bộ tài liệu đang dùng, header nguồn và tham chiếu notebook của audit/report/test. Chỉ sửa đường dẫn tích hợp trong code; không thay thuật toán, tham số, trọng số, output notebook hoặc artifact của run cũ. Notebook và log lịch sử giữ đường dẫn/ngày thực thi cũ như bằng chứng nguồn.
 
 Các điểm cần thống nhất: cấu hình hiện hành ở đầu tài liệu; checkpoint nạp được trong snapshot nhập; `TRAIN=False` báo thiếu model thay vì tự train; vị trí file kết quả theo từng thao tác; trạng thái kiểm chứng theo ngày; bảng truy vết và vai trò hai notebook Quốc An. Tác giả nguồn được giữ nguyên, người cập nhật và thời gian chuẩn hóa ghi riêng. Kiểm tra bằng liên kết nội bộ, schema/cú pháp notebook, audit nguồn, kiểm thử phù hợp và hash trước/sau của artifact. Không ghi đây là full training, Run All hoặc benchmark T4 mới.
+
+## 12. Hướng dẫn trình bày toàn bộ codebase ngày 2026-11-20
+
+Bổ sung hướng dẫn hiện có tại `docs/docs demo/huong_dan_trinh_bay.md` theo yêu cầu giải thích toàn bộ Lab 3 trong buổi trình bày ngày 2026-11-21: vai trò tài liệu/thư mục/file, luồng gọi hàm, nguồn và đích dữ liệu/model, cách chạy và đọc bằng chứng. Hướng dẫn có kịch bản mở file, giải thích các bước notebook, bảng hàm CLI/tiện ích, pipeline Quốc An tham khảo, câu hỏi ôn tập và phương án demo ngắn bằng checkpoint local.
+
+Phạm vi chỉ bổ sung tài liệu và ghi nhận kiểm tra thực tế. Không đổi code, cấu hình, trọng số, notebook hoặc artifact đã kết thúc. Giữ phân biệt hai pipeline, inference với training và đánh giá lại với kết quả lịch sử. Chỉ ghi phép chạy mới khi có report tương ứng; không gọi việc thử demo là kiểm chứng lại full pipeline. Cập nhật bảng truy vết và khai báo AI cho phần tài liệu này.
+
+## 13. Chạy full mới và xuất hai bản Word ngày 2026-11-20
+
+Theo yêu cầu tiếp theo của chủ dự án, chạy lại một lượt CLI `train --mode full` từ pretrained model với cấu hình bản chính đã chốt, dùng output mới `outputs/full-rerun-20261120-2131/`. Không resume checkpoint cũ, không thay tham số hoặc tune theo test, không sửa source trong lúc run đang chạy. Run tự lưu config/revision, log, thời gian, năm checkpoint, test predictions, metrics và provenance; kiểm nguồn/hash sau khi hoàn tất. Kết quả mới phải phân biệt với lịch sử 2026-11-06 và đánh giá lại 2026-11-12.
+
+Xuất hai file Word vào `docs/docs demo/word-20261120/`: `Lab_3_huong_dan_day_du.docx` chuyển nội dung hướng dẫn hiện có sang tài liệu đọc đầy đủ, có cập nhật riêng kết quả full mới; `Lab_3_tom_tat_trinh_bay.docx` khoảng 4–6 trang để ôn và trình bày, gồm luồng xử lý, bản đồ file chính, cấu hình/kết quả, lệnh demo và câu hỏi cốt lõi. Giữ nguồn tác giả của tài liệu gốc, ghi người biên soạn bản Word và ngày riêng. Binary có `SOURCES.md` và manifest SHA-256; render và kiểm từng trang trước bàn giao. Bản Markdown gốc tiếp tục được giữ.
 
 ## Nguồn và phạm vi
 

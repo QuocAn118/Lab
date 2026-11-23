@@ -1,0 +1,3 @@
+{"recorded_at": "2026-11-21T06:58:29.197494+07:00", "event": "run_started", "kind": "infer"}
+{"recorded_at": "2026-11-21T06:58:30.743242+07:00", "event": "inference_completed", "predictions": [{"label": "Very Negative", "score": 0.5731415152549744}]}
+{"recorded_at": "2026-11-21T06:58:30.744745+07:00", "event": "run_finished", "status": "completed"}

@@ -1,0 +1,710 @@
+{
+  "_provenance": {
+    "sources_md": [
+      "docs/08_implementation.md",
+      "docs/11_AI_Usage.md",
+      "docs/02_data.md",
+      "docs/03_model.md",
+      "docs/04_training.md",
+      "docs/05_evaluation.md",
+      "docs/07_demo.md"
+    ],
+    "generated_at_utc": "2026-11-20T14:38:15.977779+00:00"
+  },
+  "command": "lab3.py train --mode full --output Lab 3/outputs/full-rerun-20261120-2131",
+  "source_root": "C:\\Users\\Legion\\Desktop\\TÀI LIỆU HỌC\\Lab\\Lab 3",
+  "source_sha256": {
+    "docs/08_implementation.md": "4f411cfb7092b18100b69ca4b559f7a3186b229353ac10c6d3c0f904c3815d0b",
+    "docs/11_AI_Usage.md": "ca5998a38001c0e807afe394f4b18b21b7fefde027c59c921e8afe3365003138",
+    "docs/02_data.md": "808efb152ede38fee7e84be6aa5d65bc578aa8931cd1604439ddd061e1be4ec4",
+    "docs/03_model.md": "65c2666cdaf0fc0bc15a709fd072a30c27ddfc5fa059bad9c8d487e3b715a427",
+    "docs/04_training.md": "5b9ed4a37e912de213771adb323f9ac15b74d91f0b94193a5b8cd3e626bc1bfd",
+    "docs/05_evaluation.md": "597e032ac14415ea110fba995dc074ffd91ce90fed7f114cb3b4f812796069f0",
+    "docs/07_demo.md": "77d3c4f156d3f61544dc91685750fc2e592ab448512c33c3ea073e2520bb664d"
+  },
+  "source_snapshots": {
+    "docs/08_implementation.md": "# Thiết kế triển khai và cách chạy — Lab 3\n\n## 0. Thông tin tài liệu\n\n| Trường | Nội dung |\n| --- | --- |\n| Name | Thiết kế triển khai và cách chạy — Lab 3 |\n| Created date | Chưa xác nhận |\n| Created by | HoangDang (Nguyễn Hoàng Đăng) |\n| Ghi nhận Git đầu tiên | 2026-11-06T21:05:06+07:00 ; HoangDang ; d108ed4 |\n| Last updated | 2026-11-20T21:10:10+07:00 |\n| Updated by | OpenAI Codex (bổ sung phạm vi hướng dẫn trình bày codebase) |\n| Phạm vi | Tài liệu đang dùng; phân biệt đặc tả, code hiện có và kiểm chứng runtime |\n\n## 1. Yêu cầu và quyết định đã chốt\n\n| Mã | Hành vi phải có | Căn cứ |\n| --- | --- | --- |\n| R-01 | Module A: phân tích cảm xúc, trả token/nhãn/xác suất; từ chối chuỗi rỗng | `01_lab_3_description.md` §2; `03_model.md` §3.5 |\n| R-02 | Module B: IMDB, seed 42, chia train/validation riêng; test không chọn model | `02_data.md` §1, §3 |\n| R-03 | DistilBERT hai nhãn NEGATIVE/POSITIVE; pad động, dài tối đa 256 | `03_model.md` §3.2–3.3; `02_data.md` §2 |\n| R-04 | AdamW, LR 2e-5, batch 16, 3 epochs, decay .01, clip 1.0; FP16 khi CUDA | `04_training.md` §1 và quyết định triển khai |\n| R-05 | Smoke riêng 2 bước optimizer, loss/gradient hữu hạn; không dùng kết quả smoke làm full | `04_training.md` §2 |\n| R-06 | Lưu final_epoch, best_val_loss, best_val_acc, best_val_pause, best; early stop patience 2, ngưỡng accuracy tuyệt đối 0.01 (1 điểm phần trăm) | `01_lab_3_description.md` §4; `04_training.md` §3 |\n| R-07 | Test accuracy, macro/binary F1, precision, recall, confusion matrix; thời gian, GPU/RAM, loss curve | `05_evaluation.md`; `01_lab_3_description.md` §3 |\n| R-08 | Nạp lại best từ đĩa để demo và benchmark; không dựa model còn nằm trong RAM | `07_demo.md` |\n| R-09 | Mọi file có nguồn MD, bằng chứng không bịa, lưu cấu hình/hash/revision | `11_AI_Usage.md` §2 |\n\n## 2. Chế độ chạy\n\n- `smoke`: 32 train, 16 validation, 16 test; batch 16, `max_steps=2`. Kiểm tra đường đi thật pretrained → gradient → save/load. Không kiểm KPI chất lượng.\n- `quick`: 1,000 train, 200 validation, 200 test; tối đa 3 epochs. Dành kiểm tra nhanh, không được mô tả là full benchmark.\n- `full`: toàn bộ 25,000 mẫu train được chia phân tầng 80/20 → 20,000 train, 5,000 validation; test đủ 25,000 mẫu. Tối đa 3 epochs và có thể dừng sớm theo R-06. Đây là quyết định triển khai cụ thể hóa đặc tả kế thừa.\n- Tất cả split đều phân tầng theo nhãn và seed 42; không đọc split `unsupervised`. Dùng index train/test để ghi fingerprint và SHA-256 index. Không khẳng định loại được mọi trùng lặp ngữ nghĩa của dataset gốc.\n- `--output` phải là thư mục mới hoặc rỗng; không ghi đè run có sẵn. Mặc định `Lab 3/outputs/<mode>-<thời gian>`.\n\n## 3. Checkpoint và early stopping\n\nCallback đánh giá theo epoch; nếu accuracy tốt hơn trước bất kỳ mức nào, cập nhật `best_val_acc`; loss nhỏ hơn cập nhật `best_val_loss`. Counter dừng tăng khi accuracy không tăng **hơn 0.01** so với accuracy tốt nhất ở lần đánh giá trước; reset nếu tăng hơn ngưỡng. Dừng sau 2 lần liên tiếp. Đây là ngưỡng tuyệt đối (1 điểm phần trăm), không phải tỷ lệ tăng tương đối.\n\n`best_val_pause` lưu model tại lần đánh giá cuối, kèm cờ `early_stopped`; tồn tại cả khi chạy đủ epoch, không nói dừng sớm nếu không xảy ra. `final_epoch` lưu trọng số cuối trước khi nạp model tốt nhất. `best` là bản sao `best_val_acc`; nếu hòa, giữ checkpoint sớm hơn. Các checkpoint chỉ chứa model/tokenizer để suy luận, không cam kết resume optimizer.\n\n## 4. Phân chia mã nguồn\n\n- `lab3.py`: CLI `infer`, `train`, `demo`, `audit`; cấu hình, dữ liệu, metrics, callback, đo và báo cáo.\n- `test.py`: unittest offline, model DistilBERT rất nhỏ khởi tạo ngẫu nhiên **chỉ dùng test**, kiểm gradient, checkpoint và nạp lại. Không thay thế smoke pretrained.\n- `Lab_3 (1).ipynb`: giữ các bước dữ liệu, model, Trainer, đánh giá và demo; dùng tiện ích nhẹ từ `notebook_helpers.py` thay cho phần ghi thời gian/lưu model dài trong ô code.\n- `notebook_helpers.py`: ghi thời gian, train/lưu model và vẽ loss từ log; không đổi dữ liệu, kiến trúc, tham số hoặc metric.\n- `requirements.txt`: phiên bản môi trường chạy; `requirements-lock.txt` ghi freeze môi trường đã kiểm chứng.\n- `outputs/`: run artifacts; chỉ trọng số của phiên đã chọn và có nguồn mới được đưa vào Git qua LFS. Optimizer/cache không đưa vào Git; nguồn/hash qua `artifacts.md`, `provenance.json` hoặc `SOURCES.md` tùy luồng.\n\n## 5. Đo lường và báo cáo\n\nĐo latency batch 1, 3 lần warm-up + 20 lần, đồng bộ CUDA trước/sau; nêu mean/p50/p95, độ dài token và thiết bị. GPU peak allocation tính trong huấn luyện/eval; RSS host là giá trị cao nhất quan sát ở callback, không cam kết peak tuyệt đối giữa hai lần lấy mẫu. Thời gian epoch có cả validation/save; thời gian train tổng đo wall-clock.\n\nKPI accuracy >= .85 và macro F1 >= .85; GPU <=4 GiB, host <=6 GiB và latency <=25ms. Mốc <=180s/epoch chỉ áp dụng Colab T4: trên GPU khác ghi N/A cho so sánh này. Chất lượng full được đánh giá độc lập; không sửa KPI để khớp số đo.\n\n## 6. Notebook rút gọn\n\nExercise 1 có một ô code riêng, tự import thư viện để chạy độc lập. Exercise 2 có đúng bảy ô code theo thứ tự bước trong notebook kế thừa tại Git commit `755af75`:\n\n1. Chuẩn bị thư viện và seed; môi trường được cài theo README, không tự chạy pip mỗi lần Run All.\n2. Tải IMDB và chia train/validation/test.\n3. Tải model và tokenizer.\n4. Tokenize dữ liệu và tạo data collator.\n5. Cấu hình TrainingArguments.\n6. Định nghĩa metrics, tạo Trainer và huấn luyện; nếu đã có checkpoint thì nạp để đánh giá theo công tắc TRAIN.\n7. Đánh giá test, confusion matrix, loss curve và demo từ checkpoint.\n\nĐây là cấu trúc trình bày theo notebook kế thừa, chưa xác minh độc lập nguồn gốc tác giả. Giữ tham số và phạm vi dữ liệu đã chốt; không mặc định khôi phục cấu hình lấy mẫu nhỏ của bản cũ. Giữ hàm tokenize và compute_metrics trong notebook; dùng `EarlyStoppingCallback` có sẵn. Phần ghi thời gian, lưu model và đọc/vẽ lịch sử loss nằm trong `notebook_helpers.py` để nội dung chính ngắn hơn. Callback vẫn ghi đủ thời gian theo [04_training.md §6](04_training.md).\n\nNotebook chỉ giữ các ô code, không có ô Markdown giải thích. Nguồn vẫn được ghi bằng comment `Sources:` ở từng ô và metadata; đầu ra thực nghiệm được giữ nguyên.\n\n- Giữ nguyên train/validation/test độc lập, seed 42, max_length 256, batch 16, LR 2e-5 và tối đa 3 epochs.\n- `TRAIN` là công tắc huấn luyện. Nếu đã có checkpoint full, mặc định nạp lại để đánh giá; nếu thiếu checkpoint có trọng số thì báo lỗi và hướng dẫn tải Git LFS. Chỉ huấn luyện mới khi đặt `TRAIN=True`. Không gọi việc nạp model là đã train lại.\n- Notebook chỉ quản lý model tốt nhất bằng `load_best_model_at_end=True`, lưu tại `outputs/simple-training/<run>/best`. Chính sách 5 checkpoint và benchmark chi tiết ở §1–5 tiếp tục thuộc pipeline CLI đã kiểm chứng, không bắt buộc lặp lại trong notebook rút gọn.\n- Dùng `save_strategy=eval_strategy=\"epoch\"`, `save_total_limit=2`, metric accuracy; early stopping patience 2, threshold .01. Trainer dùng AdamW và clipping 1.0.\n- Vẽ loss trực tiếp trong notebook. Khi nạp model full đã có, loss history lấy từ run full và ghi rõ nguồn; test metrics được tính lại. Không gán output cũ cho một lượt huấn luyện mới.\n- Mỗi ô code giữ một dòng nguồn Markdown. Run huấn luyện mới có `SOURCES.md` áp dụng cho toàn bộ artifact bên dưới thư mục run. Không đưa chức năng audit, manifest, benchmark hệ thống hoặc kiểm thử CLI vào luồng trình bày chính.\n\n## 7. Thứ tự tài liệu và hướng dẫn trình bày\n\nTài liệu trong `Lab 3/docs` dùng tiền tố số để Explorer hiển thị theo thứ tự đọc: 01 tổng quan, 02 dữ liệu, 03 mô hình, 04 huấn luyện, 05 đánh giá, 06 kết quả kiểm chứng, 07 demo, 08 triển khai, 09 tiến độ, 10 nguồn tham khảo, 11 khai báo AI, 12 truy vết. Hướng dẫn trình bày nằm tại `docs/docs demo/huong_dan_trinh_bay.md`, vẫn giải thích bản chính. Bảy file không đánh số khác trong cùng thư mục là tài liệu Quốc An, không thay bộ 01–12. Đây là thứ tự học và trình bày, không phải mức ưu tiên thay thế quy tắc dự án.\n\nCập nhật đường dẫn trong tài liệu, header nguồn, code hiện hành và metadata notebook khi đổi tên. Giữ nguyên output và snapshot của các run cũ; tên tài liệu trong chúng phản ánh thời điểm chạy, có thể đối chiếu qua bảng tên cũ/tên mới ở `docs demo/huong_dan_trinh_bay.md`. Chỉ thay tham chiếu tài liệu, không thay tham số hoặc thuật toán huấn luyện.\n\n## 8. Hồ sơ model\n\n`03_model.md` được trình bày theo bốn phần: (1) tên, ngày tạo, người tạo, ngày/người cập nhật mới nhất; (2) mục đích; (3) initial model gồm nguồn trọng số, kiến trúc, input/output và file mã nguồn; (4) trained model gồm thay đổi sau train, mô tả hoàn tất và đường dẫn lưu.\n\nTên người tạo và người cập nhật model fine-tuned là **HoangDang**, theo xác nhận ngày 2026-11-07. Ngày ghi nhận bản fine-tuned lấy từ báo cáo 2026-11-06. Ngày cập nhật hồ sơ không được mô tả như ngày train lại hoặc sửa trọng số. Kiến trúc đối chiếu `config.json`; số tham số đếm từ trọng số đang lưu. Phân biệt model pretrained dùng cho Exercise 1 với model fine-tuned của Exercise 2.\n\n## 9. Thư mục report và log theo lượt chạy\n\n`Lab 3/report/` là nơi đọc báo cáo. Mỗi lượt train, đánh giá hoặc nhập lại dữ liệu cũ có thư mục riêng, không ghi đè lượt trước. Trọng số tiếp tục nằm ở `outputs/`; report chỉ lưu log, dữ liệu đo và tham chiếu tới checkpoint.\n\n- `run.json`: loại thao tác, trạng thái, thời điểm bắt đầu/kết thúc, phạm vi log và nguồn dữ liệu.\n- `config.json`, `environment.json`: cấu hình thực, kích thước/fingerprint dataset và phiên bản môi trường.\n- `stdout.log`, `stderr.log`: nội dung phát ra trong đúng thao tác được ghi; `python.log` ghi logger của Python/thư viện.\n- `events.jsonl`, `trainer_history.json`: sự kiện có timestamp và lịch sử metric thực.\n- `training_time.json`, `checkpoints.json`: thời gian và danh mục checkpoint; chỉ có dữ liệu train khi thực sự train.\n- `metrics.json`, `predictions.csv`, ảnh confusion matrix/loss, `demo.json`: kết quả đánh giá/dự đoán thực khi thao tác có bước tương ứng.\n- `summary.md`, `SOURCES.md`, `source_snapshot/`, `manifest.json`: bản đọc nhanh, nguồn, bản sao code/đặc tả và SHA-256 từng file.\n\n`reporting.py` quản lý ghi file/console và manifest. `notebook_helpers.py` sử dụng nó để notebook ngắn; CLI cũng xuất log vào report. Log train/đánh giá được ghi trực tiếp, flush theo tiến trình; lỗi hoặc ngắt vẫn kết thúc bản ghi với trạng thái rõ ràng. Log không bao gồm bước tải dữ liệu/model diễn ra trước khi vào thao tác được ghi.\n\nĐối với run cũ: sao chép nguyên byte các log còn có, ghi đường dẫn nguồn và hash để đối chiếu. Run full cũ chỉ có một phần file; số khôi phục từ báo cáo phải ghi `recovered_from_documentation`. Không tạo stdout/stderr, timestamp hoặc lịch sử loss giả cho phần đã mất. Manifest mới xác minh các file thực có trong report; manifest gốc được giữ riêng với tên `original_provenance.json`.\n\nKhi đưa lên Git, chỉ stage trọng số của phiên đã kiểm chứng bằng đường dẫn cụ thể và quản lý bằng Git LFS. Optimizer/cache tiếp tục được bỏ qua qua `.gitignore`. Code, cấu hình, report và log được lưu trong repository. `.gitattributes` tắt chuyển đổi xuống dòng cho `report/**` và `outputs/**` để giữ nguyên byte bằng chứng và hash sau clone/checkout.\n\n## 10. Hoàn thiện sau nhập nhánh ngày 2026-11-12\n\nNotebook tiếp tục dùng tám ô code và các tiện ích `notebook_helpers.py` đã có ở commit `eb6bfad`. Exercise 1 dùng câu mẫu có thể sửa trong ô để Run All thực thi được. Exercise 2 khai báo `TRAIN=False` khi đánh giá model đã lưu. Khi cần huấn luyện mới, đặt `TRAIN=True` và dùng thư mục run mới theo tiện ích hiện có.\n\n`available_checkpoint(root)` kiểm tra thư mục `outputs/full/checkpoints/best`, sau đó kiểm tra checkpoint được ánh xạ trong `outputs/imported-thanhbinh-40acced/full/checkpoints/best`. Chỉ nhận thư mục có config và trọng số nhị phân, phát hiện pointer Git LFS chưa tải. Nếu thiếu model dùng cho đánh giá, báo đường dẫn và lệnh lấy LFS. Checkpoint được chọn phải được in trong notebook và ghi vào report đánh giá. Metadata nguồn của bản nhập tiếp tục nằm trong `IMPORT.json`.\n\nLuồng nạp model, lịch sử loss còn có hoặc đã mất, save/reload và thời gian train được kiểm thử qua tiện ích sẵn có. Kiểm chứng toàn notebook dùng đúng 20.000/5.000/25.000 mẫu theo mục 2. Kết quả thực thi và môi trường cập nhật tại `06_verification.md`.\n\nKiểm tra nguồn bỏ qua `.pytest_cache` do pytest tạo, theo phạm vi cache tại `11_AI_Usage.md` mục 2. Các file code và tài liệu của hai bản triển khai vẫn được kiểm tra header và liên kết nguồn.\n\nBản `src/exercise_2` kế thừa từ Quốc An được bổ sung kiểm tra trước khi train để từ chối checkpoint hoặc báo cáo training đã có. Báo cáo JSON từ chối giá trị NaN/Infinity trước khi ghi. Đánh giá dùng tên GPU thực tế để đối chiếu hai KPI tốc độ tham chiếu T4, đồng thời lưu các thời gian thô. Các thay đổi tích hợp do HoangDang thực hiện, nguồn code nhập tiếp tục được ghi trong `12_traceability.md`.\n\nDemo của bản này kiểm tra báo cáo đã có mục demo trước khi nạp model. Để lưu một lượt demo mới, dùng đường dẫn reports mới trong config. Các checkpoint đã train có thể tiếp tục được nạp để đọc.\n\nMôi trường Windows được kiểm tra với pandas 2.3.3 và pyarrow 21.0.0 từ PyPI khi bản DLL cài trước bị Windows từ chối nạp. Ghi phiên bản sau kiểm chứng trong requirements và lock, cùng các dependency cần cho bản Exercise 2 nhập từ Quốc An.\n\n## 11. Chuẩn hóa tài liệu và vị trí file ngày 2026-11-14\n\nBộ `docs/01_`–`docs/12_` là đặc tả chính, theo xác nhận của chủ dự án: 20.000 train / 5.000 validation / 25.000 test, batch 16, max length 256, tối đa 3 epochs. Giữ vị trí file đã được sắp xếp: notebook chính tại `Lab 3/Lab_3 (1).ipynb`; tài liệu Quốc An và hướng dẫn trình bày tại `docs/docs demo/`. Hướng dẫn trình bày giải thích bản chính; bảy file Quốc An là tài liệu tham khảo của pipeline riêng.\n\nPhạm vi hoàn thiện gồm README, toàn bộ tài liệu đang dùng, header nguồn và tham chiếu notebook của audit/report/test. Chỉ sửa đường dẫn tích hợp trong code; không thay thuật toán, tham số, trọng số, output notebook hoặc artifact của run cũ. Notebook và log lịch sử giữ đường dẫn/ngày thực thi cũ như bằng chứng nguồn.\n\nCác điểm cần thống nhất: cấu hình hiện hành ở đầu tài liệu; checkpoint nạp được trong snapshot nhập; `TRAIN=False` báo thiếu model thay vì tự train; vị trí file kết quả theo từng thao tác; trạng thái kiểm chứng theo ngày; bảng truy vết và vai trò hai notebook Quốc An. Tác giả nguồn được giữ nguyên, người cập nhật và thời gian chuẩn hóa ghi riêng. Kiểm tra bằng liên kết nội bộ, schema/cú pháp notebook, audit nguồn, kiểm thử phù hợp và hash trước/sau của artifact. Không ghi đây là full training, Run All hoặc benchmark T4 mới.\n\n## 12. Hướng dẫn trình bày toàn bộ codebase ngày 2026-11-20\n\nBổ sung hướng dẫn hiện có tại `docs/docs demo/huong_dan_trinh_bay.md` theo yêu cầu giải thích toàn bộ Lab 3 trong buổi trình bày ngày 2026-11-21: vai trò tài liệu/thư mục/file, luồng gọi hàm, nguồn và đích dữ liệu/model, cách chạy và đọc bằng chứng. Hướng dẫn có kịch bản mở file, giải thích các bước notebook, bảng hàm CLI/tiện ích, pipeline Quốc An tham khảo, câu hỏi ôn tập và phương án demo ngắn bằng checkpoint local.\n\nPhạm vi chỉ bổ sung tài liệu và ghi nhận kiểm tra thực tế. Không đổi code, cấu hình, trọng số, notebook hoặc artifact đã kết thúc. Giữ phân biệt hai pipeline, inference với training và đánh giá lại với kết quả lịch sử. Chỉ ghi phép chạy mới khi có report tương ứng; không gọi việc thử demo là kiểm chứng lại full pipeline. Cập nhật bảng truy vết và khai báo AI cho phần tài liệu này.\n\n## 13. Chạy full mới và xuất hai bản Word ngày 2026-11-20\n\nTheo yêu cầu tiếp theo của chủ dự án, chạy lại một lượt CLI `train --mode full` từ pretrained model với cấu hình bản chính đã chốt, dùng output mới `outputs/full-rerun-20261120-2131/`. Không resume checkpoint cũ, không thay tham số hoặc tune theo test, không sửa source trong lúc run đang chạy. Run tự lưu config/revision, log, thời gian, năm checkpoint, test predictions, metrics và provenance; kiểm nguồn/hash sau khi hoàn tất. Kết quả mới phải phân biệt với lịch sử 2026-11-06 và đánh giá lại 2026-11-12.\n\nXuất hai file Word vào `docs/docs demo/word-20261120/`: `Lab_3_huong_dan_day_du.docx` chuyển nội dung hướng dẫn hiện có sang tài liệu đọc đầy đủ, có cập nhật riêng kết quả full mới; `Lab_3_tom_tat_trinh_bay.docx` khoảng 4–6 trang để ôn và trình bày, gồm luồng xử lý, bản đồ file chính, cấu hình/kết quả, lệnh demo và câu hỏi cốt lõi. Giữ nguồn tác giả của tài liệu gốc, ghi người biên soạn bản Word và ngày riêng. Binary có `SOURCES.md` và manifest SHA-256; render và kiểm từng trang trước bàn giao. Bản Markdown gốc tiếp tục được giữ.\n\n## Nguồn và phạm vi\n\n- [01_lab_3_description.md](01_lab_3_description.md), [02_data.md](02_data.md), [03_model.md](03_model.md), [04_training.md](04_training.md), [05_evaluation.md](05_evaluation.md), [07_demo.md](07_demo.md): đặc tả đã có.\n- [11_AI_Usage.md](11_AI_Usage.md): quy tắc bắt buộc.\n- [10_sources.md S-01–S-07](10_sources.md): API chính thức. Các quyết định triển khai bổ sung được ghi nhận tại §1–5 và phân biệt với đặc tả kế thừa.\n",
+    "docs/11_AI_Usage.md": "# Quy tắc dùng AI và truy nguồn — Lab 3\n\n## 0. Thông tin tài liệu\n\n| Trường | Nội dung |\n| --- | --- |\n| Name | Quy tắc dùng AI và truy nguồn — Lab 3 |\n| Created date | Chưa xác nhận |\n| Created by | HoangDang (Nguyễn Hoàng Đăng) |\n| Ghi nhận Git đầu tiên | 2026-11-06T21:05:06+07:00 ; HoangDang ; d108ed4 |\n| Last updated | 2026-11-20T21:10:10+07:00 |\n| Updated by | OpenAI Codex (khai báo hỗ trợ hướng dẫn trình bày codebase) |\n| Phạm vi | Tài liệu đang dùng; phân biệt đặc tả, code hiện có và kiểm chứng runtime |\n\n## 1. Nguồn gốc quy tắc\n\nYêu cầu dự án được ghi nhận ngày 2026-11-06: hoàn thiện Lab 3 và bảo đảm mọi file có hỗ trợ AI đều truy được về đặc tả Markdown. Phạm vi triển khai dựa trên các tài liệu hiện có trong `docs/`. Nguồn gốc tác giả của các tài liệu kế thừa chưa được xác minh độc lập.\n\n## 2. Quy tắc bắt buộc\n\n1. Chốt yêu cầu trong Markdown trước khi sinh code. Không lấy code AI làm chứng cứ rằng yêu cầu đã đạt.\n2. File code, requirements và ignore có dòng `Sources:` trỏ đến `.md` tồn tại. Notebook có nguồn ở ô đầu, từng ô code và metadata.\n3. Tài liệu Markdown có mục **Nguồn và phạm vi**. Phân biệt đặc tả kế thừa, quyết định triển khai bổ sung và tài liệu chính thức tại `10_sources.md`; không trình bày lựa chọn bổ sung như yêu cầu gốc khi chưa có căn cứ.\n4. `12_traceability.md` nối mã yêu cầu → mục đặc tả → file/hàm → phép kiểm tra. Không dùng một dòng nguồn chung để che các chức năng ngoài đặc tả.\n5. File thực nghiệm phải có nguồn Markdown đi kèm. Pipeline đầy đủ dùng `artifacts.md` và `provenance.json` để ghi đường dẫn, SHA-256, nguồn, lệnh và cấu hình. Notebook rút gọn dùng `SOURCES.md` tại thư mục run để khai phạm vi và nguồn cho toàn bộ artifact thư viện lưu bên dưới. Không chèn comment làm hỏng định dạng model. Các manifest của run đã có vẫn được giữ làm bằng chứng lịch sử.\n6. Chỉ ghi số đo thu được từ lần chạy tương ứng; tách smoke/quick/full. Không dùng số mẫu, output notebook cũ hay metric train làm kết quả test.\n7. Các thư viện cài trong `.venv` và cache tải từ bên thứ ba không phải file AI sáng tác; không sửa nội dung của chúng. Chúng bị loại khỏi gói bàn giao, phiên bản được ghi lại để tái lập.\n8. Không cam kết đạt Accuracy/F1 hoặc tốc độ trước khi đo. Báo cả tiêu chí không đạt và giới hạn phần cứng.\n9. Sử dụng văn phong kỹ thuật trung lập trong tài liệu bàn giao: mô tả phạm vi, phương pháp, nguồn và kết quả; tránh cách xưng hô cá nhân và diễn giải bối cảnh trao đổi.\n10. Report mới ở `report/<run>/` dùng `SOURCES.md`, `source_snapshot/` và `manifest.json` cho nguồn/hash từng file. Giữ nguyên byte log được nhập từ output cũ; ghi nguồn gốc và phần thiếu. Không tạo log hoặc thời điểm thực nghiệm chưa có bằng chứng. `reporting.py` và tích hợp report được bổ sung với hỗ trợ OpenAI Codex ngày 2026-11-07; xem `08_implementation.md` §9.\n\n## 3. Phạm vi đóng góp được ghi nhận\n\n| Thành phần / vai trò | Công việc | Phạm vi xác nhận |\n| --- | --- | --- |\n| Chủ dự án | Xác lập phạm vi hoàn thiện và yêu cầu truy nguồn qua Markdown | Yêu cầu dự án ghi nhận ngày 2026-11-06 |\n| HoangDang | Người tạo và người cập nhật model fine-tuned IMDB | Xác nhận tên cho cả hai vai trò ngày 2026-11-07; không áp dụng cho pretrained model bên ngoài |\n| OpenAI Codex | Đọc đặc tả, đối chiếu tài liệu chính thức, bổ sung code, notebook, kiểm thử, truy nguồn và báo cáo | Lần triển khai ngày 2026-11-06 |\n| HoangDang, hỗ trợ OpenAI Codex | Tích hợp lịch sử nhánh QuocAn, xử lý conflict, giữ bản hiện hành và ghi nguồn bản nhập; không sinh lại thuật toán hoặc kết quả thực nghiệm | Ngày 2026-11-11; tác giả và thời điểm commit gốc, kiểm tra và giới hạn trong `../../BRANCH_SYNC_2026-11-11.md` |\n| Tác giả notebook/tài liệu cũ | Code và output có trước lần triển khai | Chưa xác nhận tác giả và môi trường chạy |\n| HoangDang, hỗ trợ OpenAI Codex | Nhập snapshot local ThanhBinh vào thư mục riêng, chuyển trọng số sang Git LFS và ghi ánh xạ nguồn | Ngày 2026-11-11; nguồn gốc và thời gian trong `outputs/imported-thanhbinh-40acced/IMPORT.json`; không chạy lại huấn luyện |\n| HoangDang, hỗ trợ OpenAI Codex | Chuẩn hóa README, bảng thông tin, đường dẫn và cách phân biệt đặc tả/bản nhập/kết quả lịch sử | Ngày 2026-11-11; danh sách file, thời gian và kiểm tra trong nhật ký đồng bộ tại gốc repo; không sinh thêm code hoặc số đo thực nghiệm |\n\nNgười thực hiện chịu trách nhiệm rà soát mã nguồn, kiểm chứng kết quả và công bố phạm vi hỗ trợ AI. Ghi nhận quyền tác giả và đóng góp theo bằng chứng, không quy toàn bộ mã nguồn cho một cá nhân khi chưa được xác nhận.\n\n\n## Bổ sung 2026-11-12\n\n| Ngày | Công cụ | Phần hỗ trợ | Prompt chính | Review |\n| --- | --- | --- | --- | --- |\n| 2026-11-12 | Claude Code (Claude Opus 5.5), theo yêu cầu HoangDang | Kiểm lại ba lab, cập nhật số test, sửa link/đặc tả cũ/header nguồn, chuyển khai báo công cụ về file này và bỏ byline công cụ khỏi tài liệu khác | Rà soát và hoàn thiện | HoangDang duyệt; test và kiểm tra nguồn chạy lại đều đạt |\n\nByline công cụ trong các tài liệu khác của lab đã được bỏ; file này và lịch sử Git là nơi ghi công cụ.\n\n### Khai báo của bản nhánh QuocAn (chuyển từ `plan_progress_status.md`)\n\n| Công cụ | Mục đích | AI hỗ trợ | Đóng góp của sinh viên |\n| :--- | :--- | :--- | :--- |\n| Claude Code (Claude Opus 5.5) | Rà soát, thiết kế, viết code và tài liệu | Đối chiếu đặc tả; đề xuất cấu trúc thư mục; viết `src/`, `tests/`, notebook mới; cập nhật `docs/` | Làm notebook ban đầu; cung cấp đề bài; chọn số mẫu; quyết định phạm vi, cấu trúc và các điểm sửa đặc tả; chạy trên Colab. Phần khác: chưa xác nhận |\n\n## Bổ sung ngày 2026-11-14\n\nOpenAI Codex thực hiện chuẩn hóa theo yêu cầu hoàn thiện tài liệu của chủ dự án. Bộ 01–12 được xác nhận là bản chính; giữ vị trí notebook và docs demo đã được sắp xếp, sửa liên kết, cấu hình mô tả, checkpoint, bảng truy vết và ghi nhận kiểm chứng. Phần code chỉ cập nhật đường dẫn nguồn/notebook và kiểm thử tương ứng, không thay thuật toán hoặc tham số. Không sửa output notebook, snapshot hay trọng số lịch sử; không tạo số đo train/eval mới. Người thực hiện cập nhật: OpenAI Codex; chưa ghi nhận chủ dự án duyệt kết quả cuối. Phạm vi và yêu cầu tại 08_implementation.md mục 11.\n\n## Bổ sung ngày 2026-11-20\n\nTheo yêu cầu chuẩn bị trình bày toàn bộ Lab 3 ngày 2026-11-21, OpenAI Codex đọc code/tài liệu/report hiện có và mở rộng `docs/docs demo/huong_dan_trinh_bay.md`: bản đồ codebase, nguồn/đích, giải thích notebook và các module, lệnh chạy, kịch bản và câu hỏi ôn tập. Phạm vi được ghi trước tại `08_implementation.md` §12, ánh xạ tại `12_traceability.md`. Tác giả tài liệu nguồn giữ nguyên; người cập nhật phần hướng dẫn là OpenAI Codex. Chưa ghi nhận người dùng duyệt kết quả cuối.\n\nĐã chạy demo hai câu bằng checkpoint full local trên môi trường hiện có; report mới `report/cli-demo-20261120-210357-510204/` lưu bằng chứng inference và snapshot tại thời điểm chạy. Không sửa code, notebook, trọng số hoặc artifact lịch sử; không train full hoặc đánh giá lại toàn bộ test trong phép demo này. Việc mở rộng hướng dẫn không chứng nhận lại toàn bộ pipeline.\n\nKiểm tra: 46 test đạt; audit nguồn 41 file/8 ô code PASS; report demo mới có 21 file khớp manifest; 55 liên kết nội bộ trong bốn tài liệu sửa hợp lệ, code fences cân bằng và diff không lỗi whitespace. Bốn cảnh báo pytest liên quan mtime và backend ảnh không tương tác; không kiểm lại hiển thị notebook, Run All hoặc Colab T4 trong lần này. Chi tiết/lệnh ở hướng dẫn trình bày mục 14 và 17.\n\n## Yêu cầu tiếp theo ngày 2026-11-20\n\nChủ dự án yêu cầu chạy full thêm một lần và nhận hai bản Word đầy đủ/tóm gọn. OpenAI Codex hỗ trợ chạy CLI hiện có với output mới và biên soạn hai DOCX từ hướng dẫn Markdown; phạm vi chốt tại 08_implementation.md §13, truy vết tại 12_traceability.md. Các phép chạy/kiểm và kết quả sẽ ghi sau khi thực hiện; không thay số liệu hoặc artifact lịch sử. Người biên soạn bản Word được ghi riêng với tác giả tài liệu nguồn.\n\n## Nguồn và phạm vi\n\n- Căn cứ của tài liệu: yêu cầu truy nguồn dự án được ghi nhận tại mục 1; đây là điểm gốc của quy tắc, không sử dụng tham chiếu vòng để chứng minh nguồn gốc.\n- Phạm vi dự án: [01_lab_3_description.md](01_lab_3_description.md).\n- Tài liệu kỹ thuật ngoài repo: [10_sources.md](10_sources.md).\n",
+    "docs/02_data.md": "# Dữ Liệu Thực Nghiệm (Data Specification) — Lab 3\n\n## 0. Thông tin tài liệu\n\n| Trường | Nội dung |\n| --- | --- |\n| Name | Dữ Liệu Thực Nghiệm (Data Specification) — Lab 3 |\n| Created date | Chưa xác nhận |\n| Created by | HoangDang (Nguyễn Hoàng Đăng) |\n| Ghi nhận Git đầu tiên | 2026-11-04T10:34:00+07:00 ; HoangDang ; aee3dd8 |\n| Last updated | 2026-11-14T09:34:25+07:00 |\n| Updated by | OpenAI Codex (chuẩn hóa theo yêu cầu chủ dự án) |\n| Phạm vi | Tài liệu đang dùng; phân biệt đặc tả, code hiện có và kiểm chứng runtime |\n\n## 1. Nguồn dữ liệu và nhãn\n\nExercise 2 dùng `stanfordnlp/imdb`: 25.000 đánh giá phim tiếng Anh trong split train và 25.000 trong split test. Nhãn `0 = NEGATIVE`, `1 = POSITIVE`. Không sử dụng split `unsupervised`. Exercise 1 chỉ nhận văn bản đầu vào, không dùng dataset này.\n\n## 2. Tiền xử lý hiện hành\n\n- Tokenizer: `distilbert/distilbert-base-uncased`, hoặc tokenizer đi kèm checkpoint khi đánh giá model đã lưu.\n- `truncation=True`, `max_length=256`; giới hạn 512 vị trí của kiến trúc không phải cấu hình chạy của bài.\n- Padding động bằng `DataCollatorWithPadding`; riêng CLI train trên CUDA pad đến bội 8. Notebook không đặt `pad_to_multiple_of`.\n- Bản chính tokenize trực tiếp văn bản IMDB, không thêm bước xóa thẻ HTML. Bước thay `<br />` thuộc pipeline Quốc An riêng trong `docs demo/data.md`.\n\n## 3. Cấu hình chia tập đã chốt\n\nSeed 42; chia phân tầng train gốc theo tỷ lệ 80/20, giữ test độc lập. Validation chọn checkpoint và early stopping; test chỉ đánh giá cuối, không dùng chọn epoch hoặc chỉnh tham số.\n\n| Luồng | Train | Validation | Test | Phạm vi |\n| --- | ---: | ---: | ---: | --- |\n| Notebook chính / CLI `full` | 20.000 | 5.000 | 25.000 | Đánh giá chất lượng full |\n| CLI `quick` | 1.000 | 200 | 200 | Kiểm tra rút gọn, không nghiệm thu KPI chất lượng full |\n| CLI `smoke` | 32 | 16 | 16 | Hai optimizer steps, kiểm tra cơ chế train/save/load |\n\nCLI ghi dataset revision, class counts, fingerprint và SHA-256 index từng split vào `run_config.json`. Notebook ghi kích thước/fingerprint dataset trong report đánh giá; không tuyên bố notebook có toàn bộ manifest của CLI. Các tập tách biệt theo index và split gốc; không khẳng định đã loại mọi review trùng nội dung của IMDB.\n\n## 4. Phân biệt cấu hình kế thừa\n\nCác lựa chọn cũ như smoke 2.000/500, max length 512 hoặc padding cố định không phải cấu hình hiện hành. Bộ này lấy mục 2–3 làm chuẩn. Pipeline Quốc An dùng 1.000/200/200 theo [tài liệu riêng](docs%20demo/data.md), không thay thế full split của bản chính.\n\n## Nguồn và phạm vi\n\n- [01_lab_3_description.md](01_lab_3_description.md), [08_implementation.md §2, §11](08_implementation.md): phạm vi bản chính và cấu hình đã chốt.\n- [10_sources.md S-03](10_sources.md): nguồn dataset; [11_AI_Usage.md](11_AI_Usage.md): quy tắc truy nguồn.\n- Bản đặc tả kế thừa và lịch sử Git giữ nguồn các lựa chọn ban đầu; lần chuẩn hóa không thay dữ liệu hay thuật toán.\n",
+    "docs/03_model.md": "# Hồ sơ model — Lab 3\n\n## 0. Thông tin tài liệu\n\n| Trường | Nội dung |\n| --- | --- |\n| Name | Hồ sơ model — Lab 3 |\n| Created date | Chưa xác nhận |\n| Created by | HoangDang (Nguyễn Hoàng Đăng) |\n| Ghi nhận Git đầu tiên | 2026-11-04T10:34:00+07:00 ; HoangDang ; aee3dd8 |\n| Last updated | 2026-11-14T09:34:25+07:00 |\n| Updated by | OpenAI Codex (chuẩn hóa theo yêu cầu chủ dự án) |\n| Phạm vi | Tài liệu đang dùng; phân biệt đặc tả, code hiện có và kiểm chứng runtime |\n\n## 1. Thông tin model\n\n| Trường | Nội dung |\n| --- | --- |\n| Name | DistilBERT fine-tuned trên IMDB — Lab 3 |\n| Created date | 2026-11-06 — ngày bản fine-tuned được ghi nhận trong báo cáo |\n| Created by | HoangDang |\n| Last updated | 2026-11-11T08:52:28+07:00 |\n| Updated by | HoangDang (Nguyễn Hoàng Đăng) |\n| Ngày huấn luyện bản full đang sử dụng | 2026-11-06 |\n| Trạng thái | Đã huấn luyện và đánh giá; checkpoint `best` đang được sử dụng |\n\nTên người tạo/người cập nhật được xác nhận ngày 2026-11-07. Lần cập nhật hồ sơ này không thay trọng số hoặc chạy lại full training. Run cũ chưa có timestamp bắt đầu/kết thúc chính xác; không lấy ngày commit hoặc ngày sửa file làm thời điểm train.\n\n## 2. Purpose — mục đích\n\nPhân loại đánh giá phim tiếng Anh thành hai nhãn: `NEGATIVE` và `POSITIVE`. Dùng model sau khi fine-tune để dự đoán câu mới và đánh giá chất lượng trên tập test độc lập.\n\nExercise 1 dùng một model pretrained khác để thử phân tích cảm xúc đa ngôn ngữ. Model đó được nêu riêng ở cuối mục 3; không phải bản DistilBERT IMDB được tạo trong bài này.\n\n## 3. Initial model — mô hình ban đầu\n\n### 3.1. Model và nguồn\n\n| Nội dung | Giá trị |\n| --- | --- |\n| Pretrained model ID | `distilbert/distilbert-base-uncased` |\n| Nguồn trọng số | [DistilBERT model card trên Hugging Face](https://huggingface.co/distilbert/distilbert-base-uncased) |\n| Tokenizer | WordPiece, `AutoTokenizer.from_pretrained(MODEL_NAME)` |\n| Cách tạo model cho bài | `AutoModelForSequenceClassification.from_pretrained(..., num_labels=2)` |\n| Phần được kế thừa | Trọng số backbone pretrained |\n| Phần khởi tạo mới | Head phân loại 2 lớp, chưa được học trên IMDB ở thời điểm khởi tạo |\n\nModel gốc học biểu diễn ngôn ngữ; nạp backbone không có nghĩa head phân loại IMDB đã được huấn luyện. Bài này fine-tune cả backbone và head.\n\n### 3.2. Model architecture — kiến trúc\n\n```text\nVăn bản → Tokenizer → input_ids + attention_mask\n       → 6 tầng Transformer encoder\n       → vector token đầu tiên (768 chiều)\n       → Linear 768→768 → ReLU → Dropout 0.2\n       → Linear 768→2 → logits\n       → Softmax khi cần xác suất dự đoán\n```\n\n| Thông số | Giá trị đối chiếu từ checkpoint |\n| --- | ---: |\n| Lớp model | DistilBertForSequenceClassification |\n| Số tầng encoder | 6 |\n| Hidden size | 768 |\n| Attention heads mỗi tầng | 12 |\n| Feed-forward hidden size | 3072 |\n| Vocabulary size | 30.522 |\n| Giới hạn vị trí của kiến trúc | 512 token |\n| Độ dài sử dụng trong notebook | Tối đa 256 token |\n| Số lớp đầu ra | 2 |\n| Tổng tham số | 66.955.010, đếm từ `model.safetensors` hiện có |\n\nKiến trúc đối chiếu [config.json của checkpoint đang dùng](../outputs/imported-thanhbinh-40acced/full/checkpoints/best/config.json) và [tài liệu DistilBERT](https://huggingface.co/docs/transformers/v4.57.1/en/model_doc/distilbert). Khi train, loss cross entropy nhận logits; không áp softmax trước loss.\n\n### 3.3. Input / output model\n\n| Loại | Nội dung / kích thước |\n| --- | --- |\n| Input từ người dùng | Một chuỗi hoặc danh sách chuỗi đánh giá phim tiếng Anh |\n| `input_ids` | Tensor số nguyên `[batch_size, sequence_length]` |\n| `attention_mask` | Tensor `[batch_size, sequence_length]`; phân biệt token thật và padding |\n| `labels` khi train | Tensor `[batch_size]`, giá trị `0` hoặc `1` |\n| Output trực tiếp | Logits `[batch_size, 2]` |\n| Output khi suy luận | Nhãn và score sau softmax, nằm trong khoảng 0–1 |\n| Quy ước nhãn | `0 = NEGATIVE`, `1 = POSITIVE` |\n\n`sequence_length` tối đa 256 trong notebook; padding động theo batch. Model không có lớp `NEUTRAL`, nên một câu trung tính vẫn buộc được phân vào một trong hai lớp.\n\n### 3.4. Source file — file mã nguồn\n\n- [Lab_3 (1).ipynb](../Lab_3%20%281%29.ipynb): nguồn thực hành chính; Exercise 2 Step 3 nạp model/tokenizer, Step 4 tokenize, Step 5–6 cấu hình và train, Step 7 đánh giá/demo.\n- [notebook_helpers.py](../notebook_helpers.py): phần hỗ trợ ghi thời gian, train/lưu model và vẽ loss; không đổi kiến trúc hoặc tham số huấn luyện.\n- [lab3.py](../lab3.py): pipeline CLI bổ sung; `train_run` tạo model/Trainer, `load_demo` nạp model đã lưu.\n- [04_training.md](04_training.md): cấu hình train và cách ghi thời gian.\n- [10_sources.md](10_sources.md): nguồn API, pretrained model và dataset.\n\n### 3.5. Model có sẵn của Exercise 1\n\n| Nội dung | Giá trị |\n| --- | --- |\n| Name / model ID | `tabularisai/multilingual-sentiment-analysis` |\n| Bên phát hành | `tabularisai`, theo model card |\n| Kiến trúc nền | DistilBERT multilingual cased, head 5 lớp |\n| Input / output | Văn bản đa ngôn ngữ → token, nhãn và score |\n| Nhãn | Very Negative, Negative, Neutral, Positive, Very Positive |\n| Cách dùng trong bài | Nạp qua pipeline, chỉ suy luận; không train lại |\n| Source file | Ô Exercise 1 của notebook |\n| Nguồn | [Model card](https://huggingface.co/tabularisai/multilingual-sentiment-analysis) |\n\nThông tin HoangDang ở mục 1 áp dụng cho bản fine-tuned IMDB của dự án, không xác nhận quyền tác giả của hai pretrained model bên ngoài.\n\n## 4. Trained model — mô hình sau huấn luyện\n\n### 4.1. Update after training — thay đổi sau train\n\n- Cập nhật trọng số của toàn bộ backbone và head bằng dữ liệu IMDB.\n- Giữ nguyên kiến trúc 6 tầng và đầu ra 2 lớp; không thêm tầng sau huấn luyện.\n- Chọn model theo validation accuracy, sau đó lưu model/tokenizer để nạp lại.\n- Lưu metadata thời gian trong `training_time.json`. Việc cập nhật file tài liệu hoặc metadata không đồng nghĩa huấn luyện lại trọng số.\n\n### 4.2. Completion description training — mô tả hoàn tất\n\n| Nội dung | Kết quả đã ghi nhận |\n| --- | --- |\n| Dữ liệu | 20.000 train / 5.000 validation / 25.000 test |\n| Cấu hình | Seed 42, batch 16, LR 2e-5, AdamW, weight decay 0.01, max length 256 |\n| Huấn luyện | Đủ 3 epochs, 3.750 optimizer steps |\n| Model được chọn | `best_val_acc`, epoch 3 |\n| Validation accuracy | 91,34% |\n| Test accuracy | 91,012% |\n| Test macro F1 | 0,910118 |\n| Tổng thời gian train | 334,46 giây, khôi phục từ báo cáo cũ |\n| Nhận xét | Train loss giảm nhưng validation loss tăng ở các epoch sau; có dấu hiệu overfitting |\n\nNguồn kết quả: [06_verification.md](06_verification.md) và [nguồn thời gian khôi phục](../outputs/full/timing_sources.md). Bản full đã có không được train lại trong lần cập nhật hồ sơ này. Tệp thời gian cũ có `status=recovered_from_documentation`; timestamp chưa được ghi nhận vẫn để `null`. Các run mới ghi thời gian thực theo [04_training.md §6](04_training.md).\n\n### 4.3. Saving path — đường dẫn lưu\n\nCác đường dẫn dưới đây tính từ thư mục repo `Lab/`. Phân biệt checkpoint nạp được với metadata còn lại ở đường dẫn cũ.\n\n| Mục | Đường dẫn | Tình trạng |\n| --- | --- | --- |\n| Model full đang dùng | `Lab 3/outputs/imported-thanhbinh-40acced/full/checkpoints/best/` | Có model/tokenizer; đã đánh giá lại đủ 25.000 test ngày 2026-11-12 |\n| Trọng số | `model.safetensors` trong thư mục best nêu trên | Git LFS; cần `git lfs pull` sau clone |\n| Cấu hình / tokenizer | `config.json`, `tokenizer.json`, `tokenizer_config.json`, `special_tokens_map.json`, `vocab.txt` cùng thư mục best | Đi cùng đúng trọng số đang nạp |\n| Bộ năm checkpoint full | `Lab 3/outputs/imported-thanhbinh-40acced/full/checkpoints/{best,best_val_acc,best_val_loss,best_val_pause,final_epoch}/` | Có trọng số; best theo accuracy ở epoch 3, best theo loss ở epoch 1 |\n| Metadata full tại đường dẫn cũ | `Lab 3/outputs/full/checkpoints/` | best, best_val_acc, best_val_loss thiếu trọng số; best_val_pause chỉ có config; final_epoch không có. Không dùng các thư mục này để nạp model ở bản sao hiện tại |\n| Thời gian full khôi phục | `Lab 3/outputs/full/training_time.json`, `timing_sources.md` | Tổng 334,46 giây; không có timestamp gốc. Snapshot nhập chưa có training_time.json |\n| Notebook train mới | `Lab 3/outputs/simple-training/<run>/best/` | Tạo khi TRAIN=True; timing tại run và checkpoint |\n| Report từng thao tác | `Lab 3/report/<run>/` | Log, metrics, cấu hình, nguồn/hash; trọng số giữ ở outputs |\n\nVí dụ nạp checkpoint hiện có, chạy từ repo gốc (dùng tokenizer cùng thư mục):\n\n```python\nfrom transformers import AutoTokenizer, AutoModelForSequenceClassification\n\ncheckpoint = 'Lab 3/outputs/imported-thanhbinh-40acced/full/checkpoints/best'\ntokenizer = AutoTokenizer.from_pretrained(checkpoint, local_files_only=True)\nmodel = AutoModelForSequenceClassification.from_pretrained(checkpoint, local_files_only=True)\n```\n\nNotebook tự chọn checkpoint bằng available_checkpoint; các đường dẫn tương đối của nó tính từ thư mục Lab 3.\n\n## Nguồn và phạm vi\n\nNgày 2026-11-12 đã kiểm lại toàn bộ 176 file của bản nhập, gồm 20 file trọng số. Các hàng đường dẫn `outputs/full/` còn lại trong bảng phản ánh phần metadata cũ còn ở đó. Bộ năm checkpoint đầy đủ có trong snapshot nhập. Notebook chọn thư mục có trọng số nhị phân và ghi đường dẫn vào report. [Biên bản nhập đã đối chiếu](../report/completion-review-20261112/intake_check.json), [đánh giá mới](../report/evaluate-20261112-204226-805293/metrics.json).\n\n- [08_implementation.md §8](08_implementation.md): các trường hồ sơ và xác nhận HoangDang ở vai trò người tạo/người cập nhật.\n- [01_lab_3_description.md](01_lab_3_description.md), [02_data.md](02_data.md), [04_training.md](04_training.md), [05_evaluation.md](05_evaluation.md): mục đích, dữ liệu và phương pháp.\n- [06_verification.md](06_verification.md): kết quả full và giới hạn của dữ liệu lịch sử.\n- [10_sources.md S-04, S-05, S-12](10_sources.md): model card và API chính thức.\n- Snapshot nhập tại `outputs/imported-thanhbinh-40acced/IMPORT.json` ánh xạ cấu hình/trọng số gốc; thời gian khôi phục ở `outputs/full/` được ghi riêng, không gán timestamp cho snapshot nhập.\n- [11_AI_Usage.md](11_AI_Usage.md): phạm vi hỗ trợ AI và quy tắc ghi nguồn.\n",
+    "docs/04_training.md": "# Cấu Hình Huấn Luyện (Training Specification) — Lab 3\n\n## 0. Thông tin tài liệu\n\n| Trường | Nội dung |\n| --- | --- |\n| Name | Cấu Hình Huấn Luyện (Training Specification) — Lab 3 |\n| Created date | Chưa xác nhận |\n| Created by | HoangDang (Nguyễn Hoàng Đăng) |\n| Ghi nhận Git đầu tiên | 2026-11-04T10:34:00+07:00 ; HoangDang ; aee3dd8 |\n| Last updated | 2026-11-14T09:34:25+07:00 |\n| Updated by | OpenAI Codex (chuẩn hóa theo yêu cầu chủ dự án) |\n| Phạm vi | Tài liệu đang dùng; phân biệt đặc tả, code hiện có và kiểm chứng runtime |\n\n## 1. Siêu tham số hiện hành\n\n| Tham số | Giá trị bản chính |\n| --- | --- |\n| Framework / optimizer | Hugging Face Trainer, PyTorch, `adamw_torch` (AdamW) |\n| Learning rate | 2e-5 |\n| Batch train / eval | 16 / 16 |\n| Số epoch tối đa | 3 |\n| Weight decay / gradient clip | 0.01 / 1.0 |\n| Seed | 42 |\n| Max length / padding | 256 / động theo batch |\n| Loss | Cross entropy trên logits |\n| Precision | FP16 khi CUDA, FP32 khi CPU |\n\nĐây là cấu hình đã chốt cho notebook chính và CLI full. Các lựa chọn cũ batch 32, 3–5 epoch hoặc chọn model theo loss không áp dụng cho bản chính. Pipeline Quốc An có cấu hình riêng, xem [training.md](docs%20demo/training.md).\n\n## 2. Smoke, quick và full\n\nCLI smoke dùng 32 train / 16 validation / 16 test, batch 16, `max_steps=2`: kiểm loss/gradient hữu hạn và khác 0, lưu/nạp checkpoint. Không dùng score smoke để kết luận chất lượng. Quick dùng 1.000/200/200, tối đa 3 epochs. Full dùng 20.000/5.000/25.000, tối đa 3 epochs và có thể dừng sớm.\n\nMỗi lần train là một run mới, khởi tạo từ pretrained; không dùng trọng số smoke cho full. Các mức dữ liệu nhỏ chỉ dùng kiểm cơ chế, không đổi cấu hình full đã chốt.\n\n## 3. Chọn model và early stopping\n\nValidation đánh giá theo epoch, chọn model có accuracy cao nhất; hòa accuracy giữ checkpoint sớm hơn trong bản chính. Early stopping có patience 2, ngưỡng cải thiện **hơn 0.01 accuracy tuyệt đối** (1 điểm phần trăm), so với best trước lần đánh giá hiện tại. Cải thiện nhỏ vẫn cập nhật best nhưng không reset bộ đếm patience.\n\n`best_val_loss` là checkpoint tham khảo theo loss trong CLI, không thay tiêu chí chọn `best`. Run full lịch sử đủ 3 epochs: điều kiện patience kích hoạt ở bước cuối nhưng không rút ngắn lịch train, nên `early_stopped=false`.\n\n## 4. Cấu hình pipeline CLI đầy đủ\n\nCLI dùng `eval_strategy=\"epoch\"`, `save_strategy=\"no\"`, không bật `load_best_model_at_end` của Trainer. Callback tự lưu `final_epoch`, `best_val_loss`, `best_val_acc`, `best_val_pause`; sau train sao chép `best_val_acc` thành `best`. `final_epoch` giữ trọng số cuối trước khi nạp best. `best_val_pause` là lần validation cuối, không tự chứng minh đã dừng sớm.\n\nModel và tokenizer được lưu để suy luận; không cam kết resume optimizer. Chi tiết callback, cờ dừng và đo epoch wall tại [08_implementation.md §3–5](08_implementation.md).\n\n## 5. Notebook chính\n\nNotebook `Lab 3/Lab_3 (1).ipynb` dùng Trainer và EarlyStoppingCallback trực tiếp: `eval_strategy=save_strategy=\"epoch\"`, `load_best_model_at_end=True`, `metric_for_best_model=\"accuracy\"`, `greater_is_better=True`, `save_total_limit=2`. Không dùng callback quản lý năm checkpoint của CLI; callback thời gian nằm trong `notebook_helpers.py`.\n\nMặc định `TRAIN=False`: nạp checkpoint có trọng số từ `outputs/full/checkpoints/best`, sau đó thử snapshot nhập `outputs/imported-thanhbinh-40acced/full/checkpoints/best`. Thiếu trọng số thì báo lỗi và hướng dẫn tải Git LFS, không tự train. Để huấn luyện mới, đặt `TRAIN=True` và chạy từ Step 1. Model tốt nhất xuất ra `outputs/simple-training/<run>/best`; mỗi run có thư mục mới.\n\n## 6. Ghi thời gian huấn luyện\n\nMỗi lượt train mới lưu `training_time.json` trong thư mục run: thời điểm bắt đầu/kết thúc có múi giờ, tổng số giây và trạng thái hoàn tất hoặc gián đoạn. `time.perf_counter()` đo riêng `trainer.train()`, gồm công việc validation/save nằm trong lệnh đó; không gồm tải dữ liệu/model trước train hoặc đánh giá test sau train.\n\nMỗi checkpoint có `training_time.json` ghi epoch, step, thời điểm lưu và số giây đã train tới lúc lưu. Thời lượng epoch của notebook tính đến callback sau khi lưu checkpoint; CLI ghi epoch wall trong callback validation, gồm các checkpoint do callback đó lưu. Tổng kết notebook giữ lịch sử mọi epoch đã chạy dù checkpoint bị xoay vòng; `best` có bản tổng kết run và đường dẫn checkpoint tốt nhất.\n\nNếu chỉ đánh giá checkpoint cũ thì đọc thời gian đã có, không tạo thời lượng train mới. Snapshot nhập full có trọng số và lịch sử loss nhưng không có `training_time.json`; metadata thời gian khôi phục nằm riêng tại `outputs/full/training_time.json`, với `status=recovered_from_documentation`. Các mốc chưa có bằng chứng để `null`, không suy từ ngày sửa file. Notebook có thể báo checkpoint nhập chưa có log thời gian; nguồn khôi phục xem [timing_sources.md](../outputs/full/timing_sources.md).\n\nTiện ích notebook gồm `train_and_save`, `show_training_time`, `plot_loss`; report được ghi theo từng thao tác, kể cả khi train bị ngắt. Xem [05_evaluation.md](05_evaluation.md) và [06_verification.md](06_verification.md).\n\n## Nguồn và phạm vi\n\n- [01_lab_3_description.md](01_lab_3_description.md), [08_implementation.md §1–6, §11](08_implementation.md): yêu cầu và quyết định triển khai của bản chính.\n- [10_sources.md S-01–S-02](10_sources.md): Trainer và callback; [11_AI_Usage.md](11_AI_Usage.md): khai nguồn.\n- Bản kế thừa trong Git giữ các lựa chọn ban đầu. Chuẩn hóa tài liệu không thay tham số, thuật toán, trọng số hoặc kết quả lịch sử.\n",
+    "docs/05_evaluation.md": "# Đánh giá và tiêu chí nghiệm thu — Lab 3\n\n## 0. Thông tin tài liệu\n\n| Trường | Nội dung |\n| --- | --- |\n| Name | Đánh giá và tiêu chí nghiệm thu — Lab 3 |\n| Created date | Chưa xác nhận |\n| Created by | HoangDang (Nguyễn Hoàng Đăng) |\n| Ghi nhận Git đầu tiên | 2026-11-04T10:34:00+07:00 ; HoangDang ; aee3dd8 |\n| Last updated | 2026-11-14T09:34:25+07:00 |\n| Updated by | OpenAI Codex (chuẩn hóa theo yêu cầu chủ dự án) |\n| Phạm vi | Tài liệu đang dùng; phân biệt đặc tả, code hiện có và kiểm chứng runtime |\n\n## 1. Đo lường\n\nĐánh giá `best_val_acc` trên validation và test sau khi nạp từ đĩa. Chỉ validation dùng chọn checkpoint/early stopping. Lưu test accuracy, precision, recall, binary F1 (POSITIVE), macro F1 (trung bình hai lớp), confusion matrix và dự đoán từng mẫu.\n\n| Chỉ tiêu | Ngưỡng nội bộ | Điều kiện |\n| --- | ---: | --- |\n| Validation / test accuracy | >=85% | Full split |\n| Test macro F1 | >=.85 | Full split |\n| Epoch wall time | <=180 giây | Chỉ so trực tiếp Colab T4 |\n| Inference mean latency | <=25 ms | Batch 1, tokenize/transfer/forward; 3 warm-up, 20 lần |\n| Peak GPU allocated | <=4 GiB | PyTorch allocation, khác tổng VRAM hệ điều hành |\n| Host observed RSS | <=6 GiB | Cao nhất tại callback; có thể bỏ lỡ đỉnh giữa hai mẫu |\n\nĐơn vị bộ nhớ chốt GiB (1024³ bytes). Latency trên một review test có token count; không khái quát mọi độ dài. Epoch wall gồm train/eval/save; không gồm nạp lại và test sau train.\n\n## 2. File bằng chứng mỗi run\n\n- `run_config.json`: mode, seed, splits/counts/fingerprints/index hashes, revision và môi trường.\n- `trainer_history.json`, `epoch_history.json`: loss/metric, quyết định callback.\n- `metrics.json`: số đo và KPI true/false hoặc N/A. `test_predictions.csv` có dòng nguồn đầu (đọc bằng `comment='#'`).\n- `loss_curve.png`, `confusion_matrix.png`, `report.md`: hình và báo cáo cùng run.\n- `checkpoint_policy.json`: nguồn best, có thực sự early stop không.\n- `provenance.json`, `artifacts.md`: nguồn và hash artifact.\n\nXem [06_verification.md](06_verification.md) cho kết quả thực tế. Không suy ra kết quả mới từ output cũ. Notebook chính giữ output của lần Run All ngày 2026-11-12; sửa tài liệu hoặc di chuyển notebook không tạo ra phép đánh giá mới.\n\n## 3. Báo cáo theo từng lượt chạy\n\nMỗi lần chạy được ghi riêng trong `report/<run-id>/`. File log console, cấu hình, lịch sử train, thời gian, kết quả test, dự đoán từng mẫu và ảnh được tách theo tên tại [08_implementation.md §9](08_implementation.md). Dùng `summary.md` để đọc nhanh, `manifest.json` để kiểm hash. Không chép score smoke thành kết quả full và không coi đánh giá checkpoint có sẵn là train mới.\n\nCác file được nhập từ output cũ có bản kê nguồn/hash. Phần full mất log chỉ có dữ liệu còn giữ hoặc số đã báo cáo; danh sách thiếu được ghi rõ. Report mới ghi stdout/stderr trong phạm vi train/đánh giá, không khẳng định đã thu được console trước khi thao tác bắt đầu.\n\n## 4. Đánh giá lại ngày 2026-11-12\n\nĐã chạy notebook tám cell với checkpoint full nhập tại `outputs/imported-thanhbinh-40acced/full/checkpoints/best`, trên RTX 5060 Laptop. Tập test gồm 25.000 mẫu, accuracy 0,91012, macro F1 0,9101182914, binary F1 0,9097264071 và loss 0,3465386629. Thời gian predict của lượt này là 48,3776 giây. Số đo và nguồn checkpoint được lưu trong report mới.\n\nConfusion matrix có 11.431 / 1.069 ở hàng NEGATIVE và 1.178 / 11.322 ở hàng POSITIVE. Loss curve được vẽ từ lịch sử nằm cạnh checkpoint nhập, có đường dẫn nguồn trong `loss_history.json`. Hai ảnh đã được mở để kiểm tra bố cục. [Metrics](../report/evaluate-20261112-204226-805293/metrics.json), [loss history](../report/evaluate-20261112-204226-805293/loss_history.json), [manifest](../report/evaluate-20261112-204226-805293/manifest.json).\n\nNgười thực hiện HoangDang. Đây là đánh giá lại checkpoint có sẵn. Thời gian train lịch sử và KPI tham chiếu T4 được đọc theo đúng nguồn và thiết bị đo tương ứng.\n\n## 5. Vị trí kết quả theo thao tác\n\n| Thao tác | Kết quả cần đọc |\n| --- | --- |\n| CLI train | `outputs/<run>/metrics.json`, `test_predictions.csv`, `checkpoint_policy.json`; report có bản sao và manifest |\n| CLI demo | `report/cli-demo-<run>/demo.json`; không tạo metrics.json của lượt train |\n| Notebook Step 7 | `report/evaluate-<run>/metrics.json`, `predictions.csv`, `confusion_matrix.json`, `demo.json`; loss_history.json ghi nguồn loss cũ |\n| Notebook Exercise 1 / CLI infer | `report/<run>/inference.json` và config.json |\n\nĐường dẫn report được in khi thao tác chạy; xem [danh mục report](../report/README.md). Run ngày 2026-11-12 là nguồn số liệu đánh giá lại mới nhất đã lưu, không phải full training mới. Bản Quốc An có reports/metrics.json riêng và bộ KPI theo docs demo/evaluation.md; không trộn với report/ của bản chính.\n\n## Nguồn và phạm vi\n\n- Tiêu chí nghiệm thu kế thừa [01_lab_3_description.md](01_lab_3_description.md) và đặc tả đánh giá hiện có trong dự án.\n- [08_implementation.md](08_implementation.md): phương pháp đo; [10_sources.md](10_sources.md): metric definitions.\n- [11_AI_Usage.md](11_AI_Usage.md): chỉ báo kết quả có bằng chứng.\n",
+    "docs/07_demo.md": "# Demo — Lab 3\n\n## 0. Thông tin tài liệu\n\n| Trường | Nội dung |\n| --- | --- |\n| Name | Demo — Lab 3 |\n| Created date | Chưa xác nhận |\n| Created by | HoangDang (Nguyễn Hoàng Đăng) |\n| Ghi nhận Git đầu tiên | 2026-11-04T10:34:00+07:00 ; HoangDang ; aee3dd8 |\n| Last updated | 2026-11-14T09:34:25+07:00 |\n| Updated by | OpenAI Codex (chuẩn hóa theo yêu cầu chủ dự án) |\n| Phạm vi | Tài liệu đang dùng; phân biệt đặc tả, code hiện có và kiểm chứng runtime |\n\n## 1. Module A: pretrained đa ngôn ngữ\n\nTừ repo gốc, dùng Python trong môi trường đã cài requirements:\n\n```powershell\n& 'Lab 3/.venv/Scripts/python.exe' 'Lab 3/lab3.py' infer --text 'Bộ phim này rất hay!' --text 'The movie was boring.' --output 'Lab 3/outputs/module-a-20261114-demo'\n```\n\nTrả token, nhãn và score model năm lớp. Mỗi lần lưu cần đổi sang output mới; thư mục ví dụ cũng chỉ dùng một lần. Có thể bỏ --output để chỉ ghi report tự sinh. Score không đảm bảo chính xác mọi câu tiếng Việt.\n\n## 2. Module B: nạp checkpoint fine-tune\n\n```powershell\n& 'Lab 3/.venv/Scripts/python.exe' 'Lab 3/lab3.py' demo --checkpoint 'Lab 3/outputs/imported-thanhbinh-40acced/full/checkpoints/best'\n& 'Lab 3/.venv/Scripts/python.exe' 'Lab 3/lab3.py' demo --checkpoint 'Lab 3/outputs/imported-thanhbinh-40acced/full/checkpoints/best' --text 'I loved this movie.'\n```\n\nModel B huấn luyện IMDB **tiếng Anh**, hai lớp. Câu trung tính vẫn phải chọn một lớp; không dùng nhãn NEUTRAL làm đáp án cho bài nhị phân. Ba câu demo nằm trong `lab3.py::DEMO_TEXTS`; kết quả CLI demo lưu trong `report/cli-demo-<run>/demo.json`, còn demo trong CLI train nằm ở `outputs/<run>/metrics.json`. Notebook Step 7 ghi `demo.json` trong report đánh giá. Chương trình in đường dẫn report thực tế.\n\n## 3. Nguyên tắc báo cáo\n\nĐã bỏ bảng 99.2%/98.7% minh họa cũ vì không có bằng chứng đo. Không điền kết quả trước khi chạy. `demo` nạp model/tokenizer từ đĩa, báo lỗi khi thiếu checkpoint hoặc câu rỗng.\n\n## Nguồn và phạm vi\n\n- [01_lab_3_description.md](01_lab_3_description.md): hai module.\n- [03_model.md](03_model.md), [08_implementation.md](08_implementation.md): ngôn ngữ, nhãn và R-01/R-08.\n- [10_sources.md](10_sources.md): model cards; [11_AI_Usage.md](11_AI_Usage.md): không bịa số đo.\n"
+  },
+  "code_sha256": "e7f8740f695dd27c79135bc4bc7bdb800f482f63f952402833e280a3389d0bc2",
+  "artifacts": [
+    {
+      "path": "checkpoint_policy.json",
+      "sha256": "7c31f7df03447434e59cec90ad36413cb94b9a6671f2b02b67607a33173d9517",
+      "bytes": 650,
+      "sources_md": [
+        "docs/08_implementation.md",
+        "docs/11_AI_Usage.md",
+        "docs/02_data.md",
+        "docs/03_model.md",
+        "docs/04_training.md",
+        "docs/05_evaluation.md",
+        "docs/07_demo.md"
+      ]
+    },
+    {
+      "path": "checkpoints/best/config.json",
+      "sha256": "f4e8ad1933e0f742fe4ff883ba414fc0b2fda983b71f6b68d65a6650538adb61",
+      "bytes": 715,
+      "sources_md": [
+        "docs/08_implementation.md",
+        "docs/11_AI_Usage.md",
+        "docs/02_data.md",
+        "docs/03_model.md",
+        "docs/04_training.md",
+        "docs/05_evaluation.md",
+        "docs/07_demo.md"
+      ]
+    },
+    {
+      "path": "checkpoints/best/model.safetensors",
+      "sha256": "99b0f3af9080044a4b20a07e6deb237102d58f13c05bfacba286ee58bf0583ad",
+      "bytes": 267832560,
+      "sources_md": [
+        "docs/08_implementation.md",
+        "docs/11_AI_Usage.md",
+        "docs/02_data.md",
+        "docs/03_model.md",
+        "docs/04_training.md",
+        "docs/05_evaluation.md",
+        "docs/07_demo.md"
+      ]
+    },
+    {
+      "path": "checkpoints/best/special_tokens_map.json",
+      "sha256": "3c3507f36dff57bce437223db3b3081d1e2b52ec3e56ee55438193ecb2c94dd6",
+      "bytes": 132,
+      "sources_md": [
+        "docs/08_implementation.md",
+        "docs/11_AI_Usage.md",
+        "docs/02_data.md",
+        "docs/03_model.md",
+        "docs/04_training.md",
+        "docs/05_evaluation.md",
+        "docs/07_demo.md"
+      ]
+    },
+    {
+      "path": "checkpoints/best/tokenizer.json",
+      "sha256": "8b79639ec74b46604e730f505186eaafb1006d2fd00f2c4930d168bb7f894680",
+      "bytes": 711494,
+      "sources_md": [
+        "docs/08_implementation.md",
+        "docs/11_AI_Usage.md",
+        "docs/02_data.md",
+        "docs/03_model.md",
+        "docs/04_training.md",
+        "docs/05_evaluation.md",
+        "docs/07_demo.md"
+      ]
+    },
+    {
+      "path": "checkpoints/best/tokenizer_config.json",
+      "sha256": "21c3bea73b6711617c657664adcd4d0b02ce20d2db4b2ebdd722a6da8da28bcd",
+      "bytes": 1283,
+      "sources_md": [
+        "docs/08_implementation.md",
+        "docs/11_AI_Usage.md",
+        "docs/02_data.md",
+        "docs/03_model.md",
+        "docs/04_training.md",
+        "docs/05_evaluation.md",
+        "docs/07_demo.md"
+      ]
+    },
+    {
+      "path": "checkpoints/best/training_time.json",
+      "sha256": "8826886927d3271cf702d5a7f5e4e7693c5e02bc86f4df7c6a323d609a08fdff",
+      "bytes": 709,
+      "sources_md": [
+        "docs/08_implementation.md",
+        "docs/11_AI_Usage.md",
+        "docs/02_data.md",
+        "docs/03_model.md",
+        "docs/04_training.md",
+        "docs/05_evaluation.md",
+        "docs/07_demo.md"
+      ]
+    },
+    {
+      "path": "checkpoints/best/vocab.txt",
+      "sha256": "07eced375cec144d27c900241f3e339478dec958f92fddbc551f295c992038a3",
+      "bytes": 231508,
+      "sources_md": [
+        "docs/08_implementation.md",
+        "docs/11_AI_Usage.md",
+        "docs/02_data.md",
+        "docs/03_model.md",
+        "docs/04_training.md",
+        "docs/05_evaluation.md",
+        "docs/07_demo.md"
+      ]
+    },
+    {
+      "path": "checkpoints/best_val_acc/config.json",
+      "sha256": "f4e8ad1933e0f742fe4ff883ba414fc0b2fda983b71f6b68d65a6650538adb61",
+      "bytes": 715,
+      "sources_md": [
+        "docs/08_implementation.md",
+        "docs/11_AI_Usage.md",
+        "docs/02_data.md",
+        "docs/03_model.md",
+        "docs/04_training.md",
+        "docs/05_evaluation.md",
+        "docs/07_demo.md"
+      ]
+    },
+    {
+      "path": "checkpoints/best_val_acc/model.safetensors",
+      "sha256": "99b0f3af9080044a4b20a07e6deb237102d58f13c05bfacba286ee58bf0583ad",
+      "bytes": 267832560,
+      "sources_md": [
+        "docs/08_implementation.md",
+        "docs/11_AI_Usage.md",
+        "docs/02_data.md",
+        "docs/03_model.md",
+        "docs/04_training.md",
+        "docs/05_evaluation.md",
+        "docs/07_demo.md"
+      ]
+    },
+    {
+      "path": "checkpoints/best_val_acc/special_tokens_map.json",
+      "sha256": "3c3507f36dff57bce437223db3b3081d1e2b52ec3e56ee55438193ecb2c94dd6",
+      "bytes": 132,
+      "sources_md": [
+        "docs/08_implementation.md",
+        "docs/11_AI_Usage.md",
+        "docs/02_data.md",
+        "docs/03_model.md",
+        "docs/04_training.md",
+        "docs/05_evaluation.md",
+        "docs/07_demo.md"
+      ]
+    },
+    {
+      "path": "checkpoints/best_val_acc/tokenizer.json",
+      "sha256": "8b79639ec74b46604e730f505186eaafb1006d2fd00f2c4930d168bb7f894680",
+      "bytes": 711494,
+      "sources_md": [
+        "docs/08_implementation.md",
+        "docs/11_AI_Usage.md",
+        "docs/02_data.md",
+        "docs/03_model.md",
+        "docs/04_training.md",
+        "docs/05_evaluation.md",
+        "docs/07_demo.md"
+      ]
+    },
+    {
+      "path": "checkpoints/best_val_acc/tokenizer_config.json",
+      "sha256": "21c3bea73b6711617c657664adcd4d0b02ce20d2db4b2ebdd722a6da8da28bcd",
+      "bytes": 1283,
+      "sources_md": [
+        "docs/08_implementation.md",
+        "docs/11_AI_Usage.md",
+        "docs/02_data.md",
+        "docs/03_model.md",
+        "docs/04_training.md",
+        "docs/05_evaluation.md",
+        "docs/07_demo.md"
+      ]
+    },
+    {
+      "path": "checkpoints/best_val_acc/training_time.json",
+      "sha256": "69fb71e224a3363fa5a1335226c11f388a5694e6c1ac250c15ffdedd2f43da68",
+      "bytes": 717,
+      "sources_md": [
+        "docs/08_implementation.md",
+        "docs/11_AI_Usage.md",
+        "docs/02_data.md",
+        "docs/03_model.md",
+        "docs/04_training.md",
+        "docs/05_evaluation.md",
+        "docs/07_demo.md"
+      ]
+    },
+    {
+      "path": "checkpoints/best_val_acc/vocab.txt",
+      "sha256": "07eced375cec144d27c900241f3e339478dec958f92fddbc551f295c992038a3",
+      "bytes": 231508,
+      "sources_md": [
+        "docs/08_implementation.md",
+        "docs/11_AI_Usage.md",
+        "docs/02_data.md",
+        "docs/03_model.md",
+        "docs/04_training.md",
+        "docs/05_evaluation.md",
+        "docs/07_demo.md"
+      ]
+    },
+    {
+      "path": "checkpoints/best_val_loss/config.json",
+      "sha256": "f4e8ad1933e0f742fe4ff883ba414fc0b2fda983b71f6b68d65a6650538adb61",
+      "bytes": 715,
+      "sources_md": [
+        "docs/08_implementation.md",
+        "docs/11_AI_Usage.md",
+        "docs/02_data.md",
+        "docs/03_model.md",
+        "docs/04_training.md",
+        "docs/05_evaluation.md",
+        "docs/07_demo.md"
+      ]
+    },
+    {
+      "path": "checkpoints/best_val_loss/model.safetensors",
+      "sha256": "dd5408e6f69c0c5c77468727e24b636944a501231cfad9a2c462da95cc0542c2",
+      "bytes": 267832560,
+      "sources_md": [
+        "docs/08_implementation.md",
+        "docs/11_AI_Usage.md",
+        "docs/02_data.md",
+        "docs/03_model.md",
+        "docs/04_training.md",
+        "docs/05_evaluation.md",
+        "docs/07_demo.md"
+      ]
+    },
+    {
+      "path": "checkpoints/best_val_loss/special_tokens_map.json",
+      "sha256": "3c3507f36dff57bce437223db3b3081d1e2b52ec3e56ee55438193ecb2c94dd6",
+      "bytes": 132,
+      "sources_md": [
+        "docs/08_implementation.md",
+        "docs/11_AI_Usage.md",
+        "docs/02_data.md",
+        "docs/03_model.md",
+        "docs/04_training.md",
+        "docs/05_evaluation.md",
+        "docs/07_demo.md"
+      ]
+    },
+    {
+      "path": "checkpoints/best_val_loss/tokenizer.json",
+      "sha256": "8b79639ec74b46604e730f505186eaafb1006d2fd00f2c4930d168bb7f894680",
+      "bytes": 711494,
+      "sources_md": [
+        "docs/08_implementation.md",
+        "docs/11_AI_Usage.md",
+        "docs/02_data.md",
+        "docs/03_model.md",
+        "docs/04_training.md",
+        "docs/05_evaluation.md",
+        "docs/07_demo.md"
+      ]
+    },
+    {
+      "path": "checkpoints/best_val_loss/tokenizer_config.json",
+      "sha256": "21c3bea73b6711617c657664adcd4d0b02ce20d2db4b2ebdd722a6da8da28bcd",
+      "bytes": 1283,
+      "sources_md": [
+        "docs/08_implementation.md",
+        "docs/11_AI_Usage.md",
+        "docs/02_data.md",
+        "docs/03_model.md",
+        "docs/04_training.md",
+        "docs/05_evaluation.md",
+        "docs/07_demo.md"
+      ]
+    },
+    {
+      "path": "checkpoints/best_val_loss/training_time.json",
+      "sha256": "c4d310d8b47ee8d5b68e3338df37a172fdcc6a52046ee6c4495c8bf218ca9713",
+      "bytes": 718,
+      "sources_md": [
+        "docs/08_implementation.md",
+        "docs/11_AI_Usage.md",
+        "docs/02_data.md",
+        "docs/03_model.md",
+        "docs/04_training.md",
+        "docs/05_evaluation.md",
+        "docs/07_demo.md"
+      ]
+    },
+    {
+      "path": "checkpoints/best_val_loss/vocab.txt",
+      "sha256": "07eced375cec144d27c900241f3e339478dec958f92fddbc551f295c992038a3",
+      "bytes": 231508,
+      "sources_md": [
+        "docs/08_implementation.md",
+        "docs/11_AI_Usage.md",
+        "docs/02_data.md",
+        "docs/03_model.md",
+        "docs/04_training.md",
+        "docs/05_evaluation.md",
+        "docs/07_demo.md"
+      ]
+    },
+    {
+      "path": "checkpoints/best_val_pause/config.json",
+      "sha256": "f4e8ad1933e0f742fe4ff883ba414fc0b2fda983b71f6b68d65a6650538adb61",
+      "bytes": 715,
+      "sources_md": [
+        "docs/08_implementation.md",
+        "docs/11_AI_Usage.md",
+        "docs/02_data.md",
+        "docs/03_model.md",
+        "docs/04_training.md",
+        "docs/05_evaluation.md",
+        "docs/07_demo.md"
+      ]
+    },
+    {
+      "path": "checkpoints/best_val_pause/model.safetensors",
+      "sha256": "9a5104a642c7a5d7fb103cb367813e0853eb3ba03ebe2e9b2716471307bd08b3",
+      "bytes": 267832560,
+      "sources_md": [
+        "docs/08_implementation.md",
+        "docs/11_AI_Usage.md",
+        "docs/02_data.md",
+        "docs/03_model.md",
+        "docs/04_training.md",
+        "docs/05_evaluation.md",
+        "docs/07_demo.md"
+      ]
+    },
+    {
+      "path": "checkpoints/best_val_pause/special_tokens_map.json",
+      "sha256": "3c3507f36dff57bce437223db3b3081d1e2b52ec3e56ee55438193ecb2c94dd6",
+      "bytes": 132,
+      "sources_md": [
+        "docs/08_implementation.md",
+        "docs/11_AI_Usage.md",
+        "docs/02_data.md",
+        "docs/03_model.md",
+        "docs/04_training.md",
+        "docs/05_evaluation.md",
+        "docs/07_demo.md"
+      ]
+    },
+    {
+      "path": "checkpoints/best_val_pause/tokenizer.json",
+      "sha256": "8b79639ec74b46604e730f505186eaafb1006d2fd00f2c4930d168bb7f894680",
+      "bytes": 711494,
+      "sources_md": [
+        "docs/08_implementation.md",
+        "docs/11_AI_Usage.md",
+        "docs/02_data.md",
+        "docs/03_model.md",
+        "docs/04_training.md",
+        "docs/05_evaluation.md",
+        "docs/07_demo.md"
+      ]
+    },
+    {
+      "path": "checkpoints/best_val_pause/tokenizer_config.json",
+      "sha256": "21c3bea73b6711617c657664adcd4d0b02ce20d2db4b2ebdd722a6da8da28bcd",
+      "bytes": 1283,
+      "sources_md": [
+        "docs/08_implementation.md",
+        "docs/11_AI_Usage.md",
+        "docs/02_data.md",
+        "docs/03_model.md",
+        "docs/04_training.md",
+        "docs/05_evaluation.md",
+        "docs/07_demo.md"
+      ]
+    },
+    {
+      "path": "checkpoints/best_val_pause/training_time.json",
+      "sha256": "6706c266b83a8636621e81b077ec8dd573832ecf4f878af1fc29069fb99f1276",
+      "bytes": 718,
+      "sources_md": [
+        "docs/08_implementation.md",
+        "docs/11_AI_Usage.md",
+        "docs/02_data.md",
+        "docs/03_model.md",
+        "docs/04_training.md",
+        "docs/05_evaluation.md",
+        "docs/07_demo.md"
+      ]
+    },
+    {
+      "path": "checkpoints/best_val_pause/vocab.txt",
+      "sha256": "07eced375cec144d27c900241f3e339478dec958f92fddbc551f295c992038a3",
+      "bytes": 231508,
+      "sources_md": [
+        "docs/08_implementation.md",
+        "docs/11_AI_Usage.md",
+        "docs/02_data.md",
+        "docs/03_model.md",
+        "docs/04_training.md",
+        "docs/05_evaluation.md",
+        "docs/07_demo.md"
+      ]
+    },
+    {
+      "path": "checkpoints/final_epoch/config.json",
+      "sha256": "f4e8ad1933e0f742fe4ff883ba414fc0b2fda983b71f6b68d65a6650538adb61",
+      "bytes": 715,
+      "sources_md": [
+        "docs/08_implementation.md",
+        "docs/11_AI_Usage.md",
+        "docs/02_data.md",
+        "docs/03_model.md",
+        "docs/04_training.md",
+        "docs/05_evaluation.md",
+        "docs/07_demo.md"
+      ]
+    },
+    {
+      "path": "checkpoints/final_epoch/model.safetensors",
+      "sha256": "9a5104a642c7a5d7fb103cb367813e0853eb3ba03ebe2e9b2716471307bd08b3",
+      "bytes": 267832560,
+      "sources_md": [
+        "docs/08_implementation.md",
+        "docs/11_AI_Usage.md",
+        "docs/02_data.md",
+        "docs/03_model.md",
+        "docs/04_training.md",
+        "docs/05_evaluation.md",
+        "docs/07_demo.md"
+      ]
+    },
+    {
+      "path": "checkpoints/final_epoch/special_tokens_map.json",
+      "sha256": "3c3507f36dff57bce437223db3b3081d1e2b52ec3e56ee55438193ecb2c94dd6",
+      "bytes": 132,
+      "sources_md": [
+        "docs/08_implementation.md",
+        "docs/11_AI_Usage.md",
+        "docs/02_data.md",
+        "docs/03_model.md",
+        "docs/04_training.md",
+        "docs/05_evaluation.md",
+        "docs/07_demo.md"
+      ]
+    },
+    {
+      "path": "checkpoints/final_epoch/tokenizer.json",
+      "sha256": "8b79639ec74b46604e730f505186eaafb1006d2fd00f2c4930d168bb7f894680",
+      "bytes": 711494,
+      "sources_md": [
+        "docs/08_implementation.md",
+        "docs/11_AI_Usage.md",
+        "docs/02_data.md",
+        "docs/03_model.md",
+        "docs/04_training.md",
+        "docs/05_evaluation.md",
+        "docs/07_demo.md"
+      ]
+    },
+    {
+      "path": "checkpoints/final_epoch/tokenizer_config.json",
+      "sha256": "21c3bea73b6711617c657664adcd4d0b02ce20d2db4b2ebdd722a6da8da28bcd",
+      "bytes": 1283,
+      "sources_md": [
+        "docs/08_implementation.md",
+        "docs/11_AI_Usage.md",
+        "docs/02_data.md",
+        "docs/03_model.md",
+        "docs/04_training.md",
+        "docs/05_evaluation.md",
+        "docs/07_demo.md"
+      ]
+    },
+    {
+      "path": "checkpoints/final_epoch/training_time.json",
+      "sha256": "a4aa997db5772b5024ddde6a5eea6c6b8bdcc541cfcc78e60bd34a1feb5bc546",
+      "bytes": 715,
+      "sources_md": [
+        "docs/08_implementation.md",
+        "docs/11_AI_Usage.md",
+        "docs/02_data.md",
+        "docs/03_model.md",
+        "docs/04_training.md",
+        "docs/05_evaluation.md",
+        "docs/07_demo.md"
+      ]
+    },
+    {
+      "path": "checkpoints/final_epoch/vocab.txt",
+      "sha256": "07eced375cec144d27c900241f3e339478dec958f92fddbc551f295c992038a3",
+      "bytes": 231508,
+      "sources_md": [
+        "docs/08_implementation.md",
+        "docs/11_AI_Usage.md",
+        "docs/02_data.md",
+        "docs/03_model.md",
+        "docs/04_training.md",
+        "docs/05_evaluation.md",
+        "docs/07_demo.md"
+      ]
+    },
+    {
+      "path": "confusion_matrix.png",
+      "sha256": "860772180e553cf18b454d9ed90ccaf7836abac7a2223dc4e1ea4e0735d6966d",
+      "bytes": 28102,
+      "sources_md": [
+        "docs/08_implementation.md",
+        "docs/11_AI_Usage.md",
+        "docs/02_data.md",
+        "docs/03_model.md",
+        "docs/04_training.md",
+        "docs/05_evaluation.md",
+        "docs/07_demo.md"
+      ]
+    },
+    {
+      "path": "epoch_history.json",
+      "sha256": "77a025b58ea0d01a4f9480aaff1485f34a3af5a2b3574aec98cec182c7a94988",
+      "bytes": 1841,
+      "sources_md": [
+        "docs/08_implementation.md",
+        "docs/11_AI_Usage.md",
+        "docs/02_data.md",
+        "docs/03_model.md",
+        "docs/04_training.md",
+        "docs/05_evaluation.md",
+        "docs/07_demo.md"
+      ]
+    },
+    {
+      "path": "lab3_source.py",
+      "sha256": "e7f8740f695dd27c79135bc4bc7bdb800f482f63f952402833e280a3389d0bc2",
+      "bytes": 36597,
+      "sources_md": [
+        "docs/08_implementation.md",
+        "docs/11_AI_Usage.md",
+        "docs/02_data.md",
+        "docs/03_model.md",
+        "docs/04_training.md",
+        "docs/05_evaluation.md",
+        "docs/07_demo.md"
+      ]
+    },
+    {
+      "path": "loss_curve.png",
+      "sha256": "8a12f05e555b44fcebe59c98038d9e4a98470e2be90d6cfafc09ecb7b5728673",
+      "bytes": 65294,
+      "sources_md": [
+        "docs/08_implementation.md",
+        "docs/11_AI_Usage.md",
+        "docs/02_data.md",
+        "docs/03_model.md",
+        "docs/04_training.md",
+        "docs/05_evaluation.md",
+        "docs/07_demo.md"
+      ]
+    },
+    {
+      "path": "metrics.json",
+      "sha256": "542be4e64862e8a8284b0f291d007bf1b495caedaf2a295fd871fe431a06e83a",
+      "bytes": 8693,
+      "sources_md": [
+        "docs/08_implementation.md",
+        "docs/11_AI_Usage.md",
+        "docs/02_data.md",
+        "docs/03_model.md",
+        "docs/04_training.md",
+        "docs/05_evaluation.md",
+        "docs/07_demo.md"
+      ]
+    },
+    {
+      "path": "report.md",
+      "sha256": "f118095cf66b607d99c1a10b8e54685dbd07ed411460fca4da64b0632781ea3b",
+      "bytes": 1702,
+      "sources_md": [
+        "docs/08_implementation.md",
+        "docs/11_AI_Usage.md",
+        "docs/02_data.md",
+        "docs/03_model.md",
+        "docs/04_training.md",
+        "docs/05_evaluation.md",
+        "docs/07_demo.md"
+      ]
+    },
+    {
+      "path": "report_ref.json",
+      "sha256": "360615dfc1788659695796b4fb97c08d6f4a2d172b9511396b4460c1ced05de5",
+      "bytes": 446,
+      "sources_md": [
+        "docs/08_implementation.md",
+        "docs/11_AI_Usage.md",
+        "docs/02_data.md",
+        "docs/03_model.md",
+        "docs/04_training.md",
+        "docs/05_evaluation.md",
+        "docs/07_demo.md"
+      ]
+    },
+    {
+      "path": "run.log",
+      "sha256": "242d8ba4ac4175be9b3f54d4ce4eea9db90cea9f95492c13bc94e8180648ad48",
+      "bytes": 12441,
+      "sources_md": [
+        "docs/08_implementation.md",
+        "docs/11_AI_Usage.md",
+        "docs/02_data.md",
+        "docs/03_model.md",
+        "docs/04_training.md",
+        "docs/05_evaluation.md",
+        "docs/07_demo.md"
+      ]
+    },
+    {
+      "path": "run_config.json",
+      "sha256": "11e437e9fe358e792db3e21f78cfb37147308abf4a42ea8d65e43127971201b7",
+      "bytes": 2052,
+      "sources_md": [
+        "docs/08_implementation.md",
+        "docs/11_AI_Usage.md",
+        "docs/02_data.md",
+        "docs/03_model.md",
+        "docs/04_training.md",
+        "docs/05_evaluation.md",
+        "docs/07_demo.md"
+      ]
+    },
+    {
+      "path": "test_predictions.csv",
+      "sha256": "f760e98564f22dc53e6ba3e0c8621beffde0df8386c126ce7a19b21ebb85217c",
+      "bytes": 264008,
+      "sources_md": [
+        "docs/08_implementation.md",
+        "docs/11_AI_Usage.md",
+        "docs/02_data.md",
+        "docs/03_model.md",
+        "docs/04_training.md",
+        "docs/05_evaluation.md",
+        "docs/07_demo.md"
+      ]
+    },
+    {
+      "path": "trainer_history.json",
+      "sha256": "5af9988522b7288b53332905b3ca827af7bb26464317bdaf85b3ecbd96ef2825",
+      "bytes": 14359,
+      "sources_md": [
+        "docs/08_implementation.md",
+        "docs/11_AI_Usage.md",
+        "docs/02_data.md",
+        "docs/03_model.md",
+        "docs/04_training.md",
+        "docs/05_evaluation.md",
+        "docs/07_demo.md"
+      ]
+    },
+    {
+      "path": "training_time.json",
+      "sha256": "4629bb2fec85834497392fb82b663aab24504400209aae706a3c06ea9fe238ad",
+      "bytes": 2121,
+      "sources_md": [
+        "docs/08_implementation.md",
+        "docs/11_AI_Usage.md",
+        "docs/02_data.md",
+        "docs/03_model.md",
+        "docs/04_training.md",
+        "docs/05_evaluation.md",
+        "docs/07_demo.md"
+      ]
+    }
+  ],
+  "manifest_note": "artifacts.md indexes this manifest; manifests exclude themselves to avoid recursive hashes"
+}

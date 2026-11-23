@@ -1,0 +1,493 @@
+{
+  "_provenance": {
+    "sources_md": [
+      "docs/08_implementation.md",
+      "docs/05_evaluation.md",
+      "docs/04_training.md",
+      "docs/11_AI_Usage.md"
+    ]
+  },
+  "files": [
+    {
+      "path": "availability.json",
+      "sha256": "227837a70f8229c09537311e1eabd6c341c7ceb6d2039b215a18cbc0911e4e45",
+      "bytes": 479,
+      "origin": "generated",
+      "sources_md": [
+        "docs/08_implementation.md",
+        "docs/05_evaluation.md",
+        "docs/04_training.md",
+        "docs/11_AI_Usage.md"
+      ]
+    },
+    {
+      "path": "checkpoint_policy.json",
+      "sha256": "7c31f7df03447434e59cec90ad36413cb94b9a6671f2b02b67607a33173d9517",
+      "bytes": 650,
+      "origin": "C:\\Users\\Legion\\Desktop\\TÀI LIỆU HỌC\\Lab\\Lab 3\\outputs\\full-rerun-20261120-2131\\checkpoint_policy.json",
+      "sources_md": [
+        "docs/08_implementation.md",
+        "docs/05_evaluation.md",
+        "docs/04_training.md",
+        "docs/11_AI_Usage.md"
+      ]
+    },
+    {
+      "path": "checkpoint_times/best.json",
+      "sha256": "8826886927d3271cf702d5a7f5e4e7693c5e02bc86f4df7c6a323d609a08fdff",
+      "bytes": 709,
+      "origin": "C:\\Users\\Legion\\Desktop\\TÀI LIỆU HỌC\\Lab\\Lab 3\\outputs\\full-rerun-20261120-2131\\checkpoints\\best\\training_time.json",
+      "sources_md": [
+        "docs/08_implementation.md",
+        "docs/05_evaluation.md",
+        "docs/04_training.md",
+        "docs/11_AI_Usage.md"
+      ]
+    },
+    {
+      "path": "checkpoint_times/best_val_acc.json",
+      "sha256": "69fb71e224a3363fa5a1335226c11f388a5694e6c1ac250c15ffdedd2f43da68",
+      "bytes": 717,
+      "origin": "C:\\Users\\Legion\\Desktop\\TÀI LIỆU HỌC\\Lab\\Lab 3\\outputs\\full-rerun-20261120-2131\\checkpoints\\best_val_acc\\training_time.json",
+      "sources_md": [
+        "docs/08_implementation.md",
+        "docs/05_evaluation.md",
+        "docs/04_training.md",
+        "docs/11_AI_Usage.md"
+      ]
+    },
+    {
+      "path": "checkpoint_times/best_val_loss.json",
+      "sha256": "c4d310d8b47ee8d5b68e3338df37a172fdcc6a52046ee6c4495c8bf218ca9713",
+      "bytes": 718,
+      "origin": "C:\\Users\\Legion\\Desktop\\TÀI LIỆU HỌC\\Lab\\Lab 3\\outputs\\full-rerun-20261120-2131\\checkpoints\\best_val_loss\\training_time.json",
+      "sources_md": [
+        "docs/08_implementation.md",
+        "docs/05_evaluation.md",
+        "docs/04_training.md",
+        "docs/11_AI_Usage.md"
+      ]
+    },
+    {
+      "path": "checkpoint_times/best_val_pause.json",
+      "sha256": "6706c266b83a8636621e81b077ec8dd573832ecf4f878af1fc29069fb99f1276",
+      "bytes": 718,
+      "origin": "C:\\Users\\Legion\\Desktop\\TÀI LIỆU HỌC\\Lab\\Lab 3\\outputs\\full-rerun-20261120-2131\\checkpoints\\best_val_pause\\training_time.json",
+      "sources_md": [
+        "docs/08_implementation.md",
+        "docs/05_evaluation.md",
+        "docs/04_training.md",
+        "docs/11_AI_Usage.md"
+      ]
+    },
+    {
+      "path": "checkpoint_times/final_epoch.json",
+      "sha256": "a4aa997db5772b5024ddde6a5eea6c6b8bdcc541cfcc78e60bd34a1feb5bc546",
+      "bytes": 715,
+      "origin": "C:\\Users\\Legion\\Desktop\\TÀI LIỆU HỌC\\Lab\\Lab 3\\outputs\\full-rerun-20261120-2131\\checkpoints\\final_epoch\\training_time.json",
+      "sources_md": [
+        "docs/08_implementation.md",
+        "docs/05_evaluation.md",
+        "docs/04_training.md",
+        "docs/11_AI_Usage.md"
+      ]
+    },
+    {
+      "path": "checkpoints.json",
+      "sha256": "60df0626b1ab58a5c844f30bc737938f07d374212202a59dc27ce15d2d2e898d",
+      "bytes": 1420,
+      "origin": "generated",
+      "sources_md": [
+        "docs/08_implementation.md",
+        "docs/05_evaluation.md",
+        "docs/04_training.md",
+        "docs/11_AI_Usage.md"
+      ]
+    },
+    {
+      "path": "config.json",
+      "sha256": "11e437e9fe358e792db3e21f78cfb37147308abf4a42ea8d65e43127971201b7",
+      "bytes": 2052,
+      "origin": "C:\\Users\\Legion\\Desktop\\TÀI LIỆU HỌC\\Lab\\Lab 3\\outputs\\full-rerun-20261120-2131\\run_config.json",
+      "sources_md": [
+        "docs/08_implementation.md",
+        "docs/05_evaluation.md",
+        "docs/04_training.md",
+        "docs/11_AI_Usage.md"
+      ]
+    },
+    {
+      "path": "confusion_matrix.png",
+      "sha256": "860772180e553cf18b454d9ed90ccaf7836abac7a2223dc4e1ea4e0735d6966d",
+      "bytes": 28102,
+      "origin": "C:\\Users\\Legion\\Desktop\\TÀI LIỆU HỌC\\Lab\\Lab 3\\outputs\\full-rerun-20261120-2131\\confusion_matrix.png",
+      "sources_md": [
+        "docs/08_implementation.md",
+        "docs/05_evaluation.md",
+        "docs/04_training.md",
+        "docs/11_AI_Usage.md"
+      ]
+    },
+    {
+      "path": "environment.json",
+      "sha256": "41be8b3fb4b7f302fbe9937d3d206db9bbec7fb2e41d681ae2255c54aa38ef93",
+      "bytes": 557,
+      "origin": "generated",
+      "sources_md": [
+        "docs/08_implementation.md",
+        "docs/05_evaluation.md",
+        "docs/04_training.md",
+        "docs/11_AI_Usage.md"
+      ]
+    },
+    {
+      "path": "epoch_history.json",
+      "sha256": "77a025b58ea0d01a4f9480aaff1485f34a3af5a2b3574aec98cec182c7a94988",
+      "bytes": 1841,
+      "origin": "C:\\Users\\Legion\\Desktop\\TÀI LIỆU HỌC\\Lab\\Lab 3\\outputs\\full-rerun-20261120-2131\\epoch_history.json",
+      "sources_md": [
+        "docs/08_implementation.md",
+        "docs/05_evaluation.md",
+        "docs/04_training.md",
+        "docs/11_AI_Usage.md"
+      ]
+    },
+    {
+      "path": "events.jsonl",
+      "sha256": "6cae8d5b5ed7aa478470fad72754b3cce10ba082e7c813850f9b425013a0ce4d",
+      "bytes": 19854,
+      "origin": "generated",
+      "sources_md": [
+        "docs/08_implementation.md",
+        "docs/05_evaluation.md",
+        "docs/04_training.md",
+        "docs/11_AI_Usage.md"
+      ]
+    },
+    {
+      "path": "executed_cli.py",
+      "sha256": "e7f8740f695dd27c79135bc4bc7bdb800f482f63f952402833e280a3389d0bc2",
+      "bytes": 36597,
+      "origin": "C:\\Users\\Legion\\Desktop\\TÀI LIỆU HỌC\\Lab\\Lab 3\\outputs\\full-rerun-20261120-2131\\lab3_source.py",
+      "sources_md": [
+        "docs/08_implementation.md",
+        "docs/05_evaluation.md",
+        "docs/04_training.md",
+        "docs/11_AI_Usage.md"
+      ]
+    },
+    {
+      "path": "invocation.json",
+      "sha256": "265b3c264e8fd2350983c74dba89cef426e6848e9841769f7ce179c8ac8e58c5",
+      "bytes": 436,
+      "origin": "generated",
+      "sources_md": [
+        "docs/08_implementation.md",
+        "docs/05_evaluation.md",
+        "docs/04_training.md",
+        "docs/11_AI_Usage.md"
+      ]
+    },
+    {
+      "path": "loss_curve.png",
+      "sha256": "8a12f05e555b44fcebe59c98038d9e4a98470e2be90d6cfafc09ecb7b5728673",
+      "bytes": 65294,
+      "origin": "C:\\Users\\Legion\\Desktop\\TÀI LIỆU HỌC\\Lab\\Lab 3\\outputs\\full-rerun-20261120-2131\\loss_curve.png",
+      "sources_md": [
+        "docs/08_implementation.md",
+        "docs/05_evaluation.md",
+        "docs/04_training.md",
+        "docs/11_AI_Usage.md"
+      ]
+    },
+    {
+      "path": "metrics.json",
+      "sha256": "542be4e64862e8a8284b0f291d007bf1b495caedaf2a295fd871fe431a06e83a",
+      "bytes": 8693,
+      "origin": "C:\\Users\\Legion\\Desktop\\TÀI LIỆU HỌC\\Lab\\Lab 3\\outputs\\full-rerun-20261120-2131\\metrics.json",
+      "sources_md": [
+        "docs/08_implementation.md",
+        "docs/05_evaluation.md",
+        "docs/04_training.md",
+        "docs/11_AI_Usage.md"
+      ]
+    },
+    {
+      "path": "original_provenance.json",
+      "sha256": "a9ec7389871af882716ed03c7cdecf1710da310eea7a4a824e88d19bc17f6cfc",
+      "bytes": 82736,
+      "origin": "C:\\Users\\Legion\\Desktop\\TÀI LIỆU HỌC\\Lab\\Lab 3\\outputs\\full-rerun-20261120-2131\\provenance.json",
+      "sources_md": [
+        "docs/08_implementation.md",
+        "docs/05_evaluation.md",
+        "docs/04_training.md",
+        "docs/11_AI_Usage.md"
+      ]
+    },
+    {
+      "path": "original_report.md",
+      "sha256": "f118095cf66b607d99c1a10b8e54685dbd07ed411460fca4da64b0632781ea3b",
+      "bytes": 1702,
+      "origin": "C:\\Users\\Legion\\Desktop\\TÀI LIỆU HỌC\\Lab\\Lab 3\\outputs\\full-rerun-20261120-2131\\report.md",
+      "sources_md": [
+        "docs/08_implementation.md",
+        "docs/05_evaluation.md",
+        "docs/04_training.md",
+        "docs/11_AI_Usage.md"
+      ]
+    },
+    {
+      "path": "original_run.log",
+      "sha256": "242d8ba4ac4175be9b3f54d4ce4eea9db90cea9f95492c13bc94e8180648ad48",
+      "bytes": 12441,
+      "origin": "C:\\Users\\Legion\\Desktop\\TÀI LIỆU HỌC\\Lab\\Lab 3\\outputs\\full-rerun-20261120-2131\\run.log",
+      "sources_md": [
+        "docs/08_implementation.md",
+        "docs/05_evaluation.md",
+        "docs/04_training.md",
+        "docs/11_AI_Usage.md"
+      ]
+    },
+    {
+      "path": "predictions.csv",
+      "sha256": "f760e98564f22dc53e6ba3e0c8621beffde0df8386c126ce7a19b21ebb85217c",
+      "bytes": 264008,
+      "origin": "C:\\Users\\Legion\\Desktop\\TÀI LIỆU HỌC\\Lab\\Lab 3\\outputs\\full-rerun-20261120-2131\\test_predictions.csv",
+      "sources_md": [
+        "docs/08_implementation.md",
+        "docs/05_evaluation.md",
+        "docs/04_training.md",
+        "docs/11_AI_Usage.md"
+      ]
+    },
+    {
+      "path": "python.log",
+      "sha256": "bf1f983ed3cbe8908950606123ceb23c75059b6782f40ac4598f006d04fbda7b",
+      "bytes": 435,
+      "origin": "generated",
+      "sources_md": [
+        "docs/08_implementation.md",
+        "docs/05_evaluation.md",
+        "docs/04_training.md",
+        "docs/11_AI_Usage.md"
+      ]
+    },
+    {
+      "path": "run.json",
+      "sha256": "ba5f6f184cc4461a375bd4c1c72311e613b911a46eb7e754b595a76edf1f57c7",
+      "bytes": 696,
+      "origin": "generated",
+      "sources_md": [
+        "docs/08_implementation.md",
+        "docs/05_evaluation.md",
+        "docs/04_training.md",
+        "docs/11_AI_Usage.md"
+      ]
+    },
+    {
+      "path": "source_snapshot/docs/01_lab_3_description.md",
+      "sha256": "747dc47e6c1c14f20f5e31d91fbbbfce21e0370407a4ffa853e3c841c32f7935",
+      "bytes": 4925,
+      "origin": "C:\\Users\\Legion\\Desktop\\TÀI LIỆU HỌC\\Lab\\Lab 3\\docs\\01_lab_3_description.md",
+      "sources_md": [
+        "docs/08_implementation.md",
+        "docs/05_evaluation.md",
+        "docs/04_training.md",
+        "docs/11_AI_Usage.md"
+      ]
+    },
+    {
+      "path": "source_snapshot/docs/02_data.md",
+      "sha256": "808efb152ede38fee7e84be6aa5d65bc578aa8931cd1604439ddd061e1be4ec4",
+      "bytes": 3352,
+      "origin": "C:\\Users\\Legion\\Desktop\\TÀI LIỆU HỌC\\Lab\\Lab 3\\docs\\02_data.md",
+      "sources_md": [
+        "docs/08_implementation.md",
+        "docs/05_evaluation.md",
+        "docs/04_training.md",
+        "docs/11_AI_Usage.md"
+      ]
+    },
+    {
+      "path": "source_snapshot/docs/03_model.md",
+      "sha256": "65c2666cdaf0fc0bc15a709fd072a30c27ddfc5fa059bad9c8d487e3b715a427",
+      "bytes": 11553,
+      "origin": "C:\\Users\\Legion\\Desktop\\TÀI LIỆU HỌC\\Lab\\Lab 3\\docs\\03_model.md",
+      "sources_md": [
+        "docs/08_implementation.md",
+        "docs/05_evaluation.md",
+        "docs/04_training.md",
+        "docs/11_AI_Usage.md"
+      ]
+    },
+    {
+      "path": "source_snapshot/docs/04_training.md",
+      "sha256": "5b9ed4a37e912de213771adb323f9ac15b74d91f0b94193a5b8cd3e626bc1bfd",
+      "bytes": 6321,
+      "origin": "C:\\Users\\Legion\\Desktop\\TÀI LIỆU HỌC\\Lab\\Lab 3\\docs\\04_training.md",
+      "sources_md": [
+        "docs/08_implementation.md",
+        "docs/05_evaluation.md",
+        "docs/04_training.md",
+        "docs/11_AI_Usage.md"
+      ]
+    },
+    {
+      "path": "source_snapshot/docs/05_evaluation.md",
+      "sha256": "597e032ac14415ea110fba995dc074ffd91ce90fed7f114cb3b4f812796069f0",
+      "bytes": 5782,
+      "origin": "C:\\Users\\Legion\\Desktop\\TÀI LIỆU HỌC\\Lab\\Lab 3\\docs\\05_evaluation.md",
+      "sources_md": [
+        "docs/08_implementation.md",
+        "docs/05_evaluation.md",
+        "docs/04_training.md",
+        "docs/11_AI_Usage.md"
+      ]
+    },
+    {
+      "path": "source_snapshot/docs/08_implementation.md",
+      "sha256": "4f411cfb7092b18100b69ca4b559f7a3186b229353ac10c6d3c0f904c3815d0b",
+      "bytes": 20368,
+      "origin": "C:\\Users\\Legion\\Desktop\\TÀI LIỆU HỌC\\Lab\\Lab 3\\docs\\08_implementation.md",
+      "sources_md": [
+        "docs/08_implementation.md",
+        "docs/05_evaluation.md",
+        "docs/04_training.md",
+        "docs/11_AI_Usage.md"
+      ]
+    },
+    {
+      "path": "source_snapshot/docs/11_AI_Usage.md",
+      "sha256": "ca5998a38001c0e807afe394f4b18b21b7fefde027c59c921e8afe3365003138",
+      "bytes": 10066,
+      "origin": "C:\\Users\\Legion\\Desktop\\TÀI LIỆU HỌC\\Lab\\Lab 3\\docs\\11_AI_Usage.md",
+      "sources_md": [
+        "docs/08_implementation.md",
+        "docs/05_evaluation.md",
+        "docs/04_training.md",
+        "docs/11_AI_Usage.md"
+      ]
+    },
+    {
+      "path": "source_snapshot/lab3.py",
+      "sha256": "e7f8740f695dd27c79135bc4bc7bdb800f482f63f952402833e280a3389d0bc2",
+      "bytes": 36597,
+      "origin": "C:\\Users\\Legion\\Desktop\\TÀI LIỆU HỌC\\Lab\\Lab 3\\lab3.py",
+      "sources_md": [
+        "docs/08_implementation.md",
+        "docs/05_evaluation.md",
+        "docs/04_training.md",
+        "docs/11_AI_Usage.md"
+      ]
+    },
+    {
+      "path": "source_snapshot/Lab_3 (1).ipynb",
+      "sha256": "f361182ec40c2b05c85b90d5c3fdd94f9542dd708287cfff36c86e46d3fbecbe",
+      "bytes": 90482,
+      "origin": "C:\\Users\\Legion\\Desktop\\TÀI LIỆU HỌC\\Lab\\Lab 3\\Lab_3 (1).ipynb",
+      "sources_md": [
+        "docs/08_implementation.md",
+        "docs/05_evaluation.md",
+        "docs/04_training.md",
+        "docs/11_AI_Usage.md"
+      ]
+    },
+    {
+      "path": "source_snapshot/notebook_helpers.py",
+      "sha256": "480fdf836ce8c87cf6755c3872e3247f796f7c2cb1e10a9089657c5557ea56d7",
+      "bytes": 12810,
+      "origin": "C:\\Users\\Legion\\Desktop\\TÀI LIỆU HỌC\\Lab\\Lab 3\\notebook_helpers.py",
+      "sources_md": [
+        "docs/08_implementation.md",
+        "docs/05_evaluation.md",
+        "docs/04_training.md",
+        "docs/11_AI_Usage.md"
+      ]
+    },
+    {
+      "path": "source_snapshot/reporting.py",
+      "sha256": "2e3ce28d88525f8719b4c6a541cd53c22e4946776b553e7890a524c5f20bd705",
+      "bytes": 12015,
+      "origin": "C:\\Users\\Legion\\Desktop\\TÀI LIỆU HỌC\\Lab\\Lab 3\\reporting.py",
+      "sources_md": [
+        "docs/08_implementation.md",
+        "docs/05_evaluation.md",
+        "docs/04_training.md",
+        "docs/11_AI_Usage.md"
+      ]
+    },
+    {
+      "path": "SOURCES.md",
+      "sha256": "434d4d9c0bb308add7970afa4d75b1d89cd448c46312d5c855942c78fe63bc9e",
+      "bytes": 356,
+      "origin": "generated",
+      "sources_md": [
+        "docs/08_implementation.md",
+        "docs/05_evaluation.md",
+        "docs/04_training.md",
+        "docs/11_AI_Usage.md"
+      ]
+    },
+    {
+      "path": "stderr.log",
+      "sha256": "1d5034e15e3f42f9af8ee38681c9d2d399e1281521029367d2bfed49a4e60953",
+      "bytes": 4358,
+      "origin": "generated",
+      "sources_md": [
+        "docs/08_implementation.md",
+        "docs/05_evaluation.md",
+        "docs/04_training.md",
+        "docs/11_AI_Usage.md"
+      ]
+    },
+    {
+      "path": "stdout.log",
+      "sha256": "551388f58b8da7ffd7af630d45ba2c97f0ec9cc6f369b9b45f916b16d2b89470",
+      "bytes": 12549,
+      "origin": "generated",
+      "sources_md": [
+        "docs/08_implementation.md",
+        "docs/05_evaluation.md",
+        "docs/04_training.md",
+        "docs/11_AI_Usage.md"
+      ]
+    },
+    {
+      "path": "summary.md",
+      "sha256": "32f9a36c4e5b54339b9eb646a53d678da23db9929efc617c7d0ace9c072afe7e",
+      "bytes": 1109,
+      "origin": "generated",
+      "sources_md": [
+        "docs/08_implementation.md",
+        "docs/05_evaluation.md",
+        "docs/04_training.md",
+        "docs/11_AI_Usage.md"
+      ]
+    },
+    {
+      "path": "trainer_history.json",
+      "sha256": "5af9988522b7288b53332905b3ca827af7bb26464317bdaf85b3ecbd96ef2825",
+      "bytes": 14359,
+      "origin": "C:\\Users\\Legion\\Desktop\\TÀI LIỆU HỌC\\Lab\\Lab 3\\outputs\\full-rerun-20261120-2131\\trainer_history.json",
+      "sources_md": [
+        "docs/08_implementation.md",
+        "docs/05_evaluation.md",
+        "docs/04_training.md",
+        "docs/11_AI_Usage.md"
+      ]
+    },
+    {
+      "path": "training_time.json",
+      "sha256": "4629bb2fec85834497392fb82b663aab24504400209aae706a3c06ea9fe238ad",
+      "bytes": 2121,
+      "origin": "C:\\Users\\Legion\\Desktop\\TÀI LIỆU HỌC\\Lab\\Lab 3\\outputs\\full-rerun-20261120-2131\\training_time.json",
+      "sources_md": [
+        "docs/08_implementation.md",
+        "docs/05_evaluation.md",
+        "docs/04_training.md",
+        "docs/11_AI_Usage.md"
+      ]
+    }
+  ],
+  "note": "Manifest excludes itself."
+}

@@ -8,8 +8,8 @@
 | Created date | Chưa xác nhận |
 | Created by | HoangDang (Nguyễn Hoàng Đăng) |
 | Ghi nhận Git đầu tiên | 2026-11-04T10:34:00+07:00 ; HoangDang ; aee3dd8 |
-| Last updated | 2026-11-14T09:34:25+07:00 |
-| Updated by | OpenAI Codex (chuẩn hóa theo yêu cầu chủ dự án) |
+| Last updated | 2026-11-20T21:48:30+07:00 |
+| Updated by | OpenAI Codex (dẫn kết quả full run mới) |
 | Phạm vi | Tài liệu đang dùng; phân biệt đặc tả, code hiện có và kiểm chứng runtime |
 
 ## 1. Đo lường
@@ -61,7 +61,7 @@ Người thực hiện HoangDang. Đây là đánh giá lại checkpoint có s�
 | Notebook Step 7 | `report/evaluate-<run>/metrics.json`, `predictions.csv`, `confusion_matrix.json`, `demo.json`; loss_history.json ghi nguồn loss cũ |
 | Notebook Exercise 1 / CLI infer | `report/<run>/inference.json` và config.json |
 
-Đường dẫn report được in khi thao tác chạy; xem [danh mục report](../report/README.md). Run ngày 2026-11-12 là nguồn số liệu đánh giá lại mới nhất đã lưu, không phải full training mới. Bản Quốc An có reports/metrics.json riêng và bộ KPI theo docs demo/evaluation.md; không trộn với report/ của bản chính.
+Đường dẫn report được in khi thao tác chạy; xem [danh mục report](../report/README.md). Run ngày 2026-11-12 ở mục 4 là phép đánh giá lại checkpoint cũ. Ngày 2026-11-20 đã chạy full mới: best epoch 2, test accuracy 90,94%, macro F1 0,9093670054 trên 25.000 test; [metrics mới](../outputs/full-rerun-20261120-2131/metrics.json) và [kiểm chứng mục 9](06_verification.md). Bản Quốc An có reports/metrics.json riêng và bộ KPI theo docs demo/evaluation.md; không trộn với report/ của bản chính.
 
 ## Nguồn và phạm vi
 

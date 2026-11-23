@@ -1,0 +1,13 @@
+[
+  {
+    "text": "I loved this movie. The acting was great!",
+    "label": "POSITIVE",
+    "score": 0.9936978220939636
+  },
+  {
+    "text": "The movie was boring and disappointing.",
+    "label": "NEGATIVE",
+    "score": 0.9944566488265991
+  }
+]
+Report: C:\Users\Legion\Desktop\TÀI LIỆU HỌC\Lab\Lab 3\report\cli-demo-20261120-213851-970589

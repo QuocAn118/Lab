@@ -1,0 +1,22 @@
+{
+  "_provenance": {
+    "sources_md": [
+      "docs/08_implementation.md",
+      "docs/05_evaluation.md",
+      "docs/04_training.md",
+      "docs/11_AI_Usage.md"
+    ]
+  },
+  "predictions": [
+    {
+      "text": "I loved this movie. The acting was great!",
+      "label": "POSITIVE",
+      "score": 0.9936978220939636
+    },
+    {
+      "text": "The movie was boring and disappointing.",
+      "label": "NEGATIVE",
+      "score": 0.9944566488265991
+    }
+  ]
+}

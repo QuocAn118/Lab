@@ -8,8 +8,8 @@
 | Created date | Chưa xác nhận |
 | Created by | HoangDang (Nguyễn Hoàng Đăng) |
 | Ghi nhận Git đầu tiên | 2026-11-04T09:26:53+07:00 ; HoangDang ; ca3b03e |
-| Last updated | 2026-11-14T09:34:25+07:00 |
-| Updated by | OpenAI Codex (chuẩn hóa theo yêu cầu chủ dự án) |
+| Last updated | 2026-11-20T21:48:30+07:00 |
+| Updated by | OpenAI Codex  |
 | Phạm vi | Tài liệu đang dùng; phân biệt đặc tả, code hiện có và kiểm chứng runtime |
 
 ## 1. Bản chính và tài liệu bắt đầu
@@ -69,6 +69,23 @@ Bảy tài liệu không đánh số được đặt riêng trong [docs/docs dem
 Kết quả T4 lịch sử của bản Quốc An dùng 1.000/200/200 và tối đa 5 epochs, test accuracy 87%; không trộn với kết quả 91,012% của bản chính. Các lệnh Quốc An mặc định bị chặn khi checkpoint/report đã có; notebook Colab lịch sử không bảo đảm dừng khi !python lỗi. Cách dùng phiên mới và giới hạn đã biết được ghi trong tài liệu tham khảo.
 
 Nguồn commit, tác giả và người tích hợp được giữ tại [nhật ký đồng bộ](../BRANCH_SYNC_2026-11-11.md) và IMPORT.json của snapshot. Việc sắp xếp tài liệu không phải lần train hoặc nghiệm thu lại các pipeline lịch sử.
+
+## 6. Full training mới và hai bản Word ngày 2026-11-20
+
+Đã chạy một lượt CLI full mới từ pretrained, đủ 20.000 train / 5.000 validation / 25.000 test, 3 epochs và 3.750 optimizer steps trên RTX 5060 Laptop. Best theo validation accuracy ở epoch 2: validation accuracy 91,42%, test accuracy **90,94%**, macro F1 **0,9093670054**; trainer.train mất **339,105 giây**. Đây là kết quả mới, giữ riêng với 91,012% của model lịch sử. Chi tiết tại [kiểm chứng mục 9](docs/06_verification.md).
+
+- [Bản Word đầy đủ 15 trang](docs/docs%20demo/word-20261120/Lab_3_huong_dan_day_du.docx): bản đồ repo, giải thích notebook/hàm, nguồn/đích, cách chạy, kết quả mới và câu hỏi.
+- [Bản Word tóm gọn 5 trang](docs/docs%20demo/word-20261120/Lab_3_tom_tat_trinh_bay.docx): ôn nhanh, kịch bản mở file, kết quả full mới và lệnh demo.
+- [Nguồn và manifest hai bản Word](docs/docs%20demo/word-20261120/SOURCES.md); [report full mới](report/cli-full-20261120-213138-649624/summary.md); [metrics](outputs/full-rerun-20261120-2131/metrics.json).
+
+Checkpoint mới nằm tại `outputs/full-rerun-20261120-2131/checkpoints/best/`. Notebook gốc vẫn mặc định tìm checkpoint cũ theo available_checkpoint; lệnh dưới đây demo đúng model mới, chạy từ repo gốc:
+
+```powershell
+# Sources: Lab 3/docs/08_implementation.md §13; Lab 3/docs/07_demo.md
+& 'Lab 3/.venv/Scripts/python.exe' 'Lab 3/lab3.py' demo --checkpoint 'Lab 3/outputs/full-rerun-20261120-2131/checkpoints/best'
+```
+
+Không sửa code, notebook hoặc artifact lịch sử. Run mới có 48 artifact và report 40 file khớp hash; hai DOCX đã render và kiểm toàn bộ 20 trang. Không chạy lại Run All notebook hoặc Colab T4 trong lượt này.
 
 ## Nguồn và phạm vi
 

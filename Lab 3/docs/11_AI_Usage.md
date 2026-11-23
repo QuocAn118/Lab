@@ -8,8 +8,8 @@
 | Created date | Chưa xác nhận |
 | Created by | HoangDang (Nguyễn Hoàng Đăng) |
 | Ghi nhận Git đầu tiên | 2026-11-06T21:05:06+07:00 ; HoangDang ; d108ed4 |
-| Last updated | 2026-11-14T09:34:25+07:00 |
-| Updated by | OpenAI Codex (chuẩn hóa theo yêu cầu chủ dự án) |
+| Last updated | 2026-11-20T21:48:30+07:00 |
+| Updated by | OpenAI Codex (khai báo hỗ trợ hướng dẫn trình bày codebase) |
 | Phạm vi | Tài liệu đang dùng; phân biệt đặc tả, code hiện có và kiểm chứng runtime |
 
 ## 1. Nguồn gốc quy tắc
@@ -61,6 +61,20 @@ Byline công cụ trong các tài liệu khác của lab đã được bỏ; fil
 ## Bổ sung ngày 2026-11-14
 
 OpenAI Codex thực hiện chuẩn hóa theo yêu cầu hoàn thiện tài liệu của chủ dự án. Bộ 01–12 được xác nhận là bản chính; giữ vị trí notebook và docs demo đã được sắp xếp, sửa liên kết, cấu hình mô tả, checkpoint, bảng truy vết và ghi nhận kiểm chứng. Phần code chỉ cập nhật đường dẫn nguồn/notebook và kiểm thử tương ứng, không thay thuật toán hoặc tham số. Không sửa output notebook, snapshot hay trọng số lịch sử; không tạo số đo train/eval mới. Người thực hiện cập nhật: OpenAI Codex; chưa ghi nhận chủ dự án duyệt kết quả cuối. Phạm vi và yêu cầu tại 08_implementation.md mục 11.
+
+## Bổ sung ngày 2026-11-20
+
+Theo yêu cầu chuẩn bị trình bày toàn bộ Lab 3 ngày 2026-11-21, OpenAI Codex đọc code/tài liệu/report hiện có và mở rộng `docs/docs demo/huong_dan_trinh_bay.md`: bản đồ codebase, nguồn/đích, giải thích notebook và các module, lệnh chạy, kịch bản và câu hỏi ôn tập. Phạm vi được ghi trước tại `08_implementation.md` §12, ánh xạ tại `12_traceability.md`. Tác giả tài liệu nguồn giữ nguyên; người cập nhật phần hướng dẫn là OpenAI Codex. Chưa ghi nhận người dùng duyệt kết quả cuối.
+
+Đã chạy demo hai câu bằng checkpoint full local trên môi trường hiện có; report mới `report/cli-demo-20261120-210357-510204/` lưu bằng chứng inference và snapshot tại thời điểm chạy. Không sửa code, notebook, trọng số hoặc artifact lịch sử; không train full hoặc đánh giá lại toàn bộ test trong phép demo này. Việc mở rộng hướng dẫn không chứng nhận lại toàn bộ pipeline.
+
+Kiểm tra: 46 test đạt; audit nguồn 41 file/8 ô code PASS; report demo mới có 21 file khớp manifest; 55 liên kết nội bộ trong bốn tài liệu sửa hợp lệ, code fences cân bằng và diff không lỗi whitespace. Bốn cảnh báo pytest liên quan mtime và backend ảnh không tương tác; không kiểm lại hiển thị notebook, Run All hoặc Colab T4 trong lần này. Chi tiết/lệnh ở hướng dẫn trình bày mục 14 và 17.
+
+## Yêu cầu tiếp theo ngày 2026-11-20
+
+Chủ dự án yêu cầu chạy full thêm một lần và nhận hai bản Word đầy đủ/tóm gọn. OpenAI Codex hỗ trợ chạy CLI hiện có với output mới và biên soạn hai DOCX từ hướng dẫn Markdown; phạm vi chốt trước khi chạy tại 08_implementation.md §13, truy vết tại 12_traceability.md. Không thay số liệu hoặc artifact lịch sử. Người biên soạn bản Word được ghi riêng với tác giả tài liệu nguồn.
+
+Lượt full mới tại outputs/full-rerun-20261120-2131 hoàn tất 3 epochs/3.750 steps, best epoch 2, test accuracy 90,94%, macro F1 0,9093670054. Audit khớp 48 artifact và 40 file report; demo nạp model mới từ đĩa đạt. Hai DOCX đầy đủ 15 trang và tóm gọn 5 trang đã render, kiểm toàn bộ trang và số liệu; nguồn/hash ở docs/docs demo/word-20261120/SOURCES.md và manifest.json. Renderer dùng Word xuất PDF kết hợp rasterizer packaged khi LibreOffice bundled không có trên Windows. Không sửa code/notebook, không chạy thêm full để chọn score, không chạy lại Run All notebook hoặc Colab T4. Chi tiết tại 06_verification.md §9. Chưa ghi nhận chủ dự án duyệt bản Word cuối.
 
 ## Nguồn và phạm vi
 
