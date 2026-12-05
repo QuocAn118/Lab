@@ -8,32 +8,32 @@ from pathlib import Path
 from run_tracking import record_artifact
 
 class FashionMLP(nn.Module):
-  def __init__(self, model_config):
-    super().__init__()
-    if model_config["num_classes"] != 10:
-      raise ValueError("FashionMNIST yêu cầu num_classes = 10")
-    
-    hidden_dims = model_config["hidden_dims"]
-    if len(hidden_dims) != 2:
-        raise ValueError("FashionMLP hiện hỗ trợ đúng 2 tầng ẩn")
-  
-    for dim in hidden_dims:
-      if type(dim) is not int or dim <= 0:
-        raise ValueError("Số neuron mỗi tầng ẩn phải là số nguyên dương")
-      
-    self.flatten = nn.Flatten()
-    self.linear = nn.Sequential(
-        nn.Linear(28*28, hidden_dims[0]),
-        nn.ReLU(),
-        nn.Linear(hidden_dims[0], hidden_dims[1]),
-        nn.ReLU(),
-        nn.Linear(hidden_dims[1], 10),
-    )
+    def __init__(self, model_config):
+        super().__init__()
+        if model_config["num_classes"] != 10:
+            raise ValueError("FashionMNIST yêu cầu num_classes = 10")
 
-  def forward(self, x):
-    x = self.flatten(x)
-    logits = self.linear(x)
-    return logits
+        hidden_dims = model_config["hidden_dims"]
+        if len(hidden_dims) != 2:
+            raise ValueError("FashionMLP hiện hỗ trợ đúng 2 tầng ẩn")
+
+        for dim in hidden_dims:
+            if type(dim) is not int or dim <= 0:
+                raise ValueError("Số neuron mỗi tầng ẩn phải là số nguyên dương")
+
+        self.flatten = nn.Flatten()
+        self.linear = nn.Sequential(
+            nn.Linear(28*28, hidden_dims[0]),
+            nn.ReLU(),
+            nn.Linear(hidden_dims[0], hidden_dims[1]),
+            nn.ReLU(),
+            nn.Linear(hidden_dims[1], 10),
+        )
+
+    def forward(self, x):
+        x = self.flatten(x)
+        logits = self.linear(x)
+        return logits
 
 def build_model(model_config):
     return FashionMLP(model_config)

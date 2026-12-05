@@ -2,7 +2,9 @@
 import argparse
 import json
 import math
+import os
 from pathlib import Path
+import sys
 
 import yaml
 
@@ -39,7 +41,10 @@ def update_report(config, section, values):
     path.parent.mkdir(parents=True, exist_ok=True)
     report = read_report(config) if path.exists() else {}
     report[section] = values
-    path.write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")
+    # Ghi file tạm rồi thay thế, để lỗi giữa chừng không làm hỏng metrics.json cũ.
+    temporary = path.with_suffix(".json.tmp")
+    temporary.write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")
+    os.replace(temporary, path)
 
 
 def ci_half_width(accuracy, sample_count):
@@ -55,4 +60,6 @@ def peak_ram_gb():
         import psutil  # Windows không có module resource
 
         return psutil.Process().memory_info().peak_wset / 1024**3
-    return resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024**2
+    peak = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+    # ru_maxrss tính bằng byte trên macOS, KB trên Linux.
+    return peak / (1024**3 if sys.platform == "darwin" else 1024**2)

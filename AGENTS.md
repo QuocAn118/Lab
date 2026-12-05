@@ -19,12 +19,17 @@ Lab/
 │   └── Chapter 06/               # Recurrent Neural Networks - RNNs (.pdf & .md)
 ├── workflow/                     # Bộ khung quy trình chuẩn 14 bước & docs mẫu
 │   ├── 01-define/ ... 14-definition-of-done/
-│   ├── docs/                     # Bộ template tài liệu gốc
-│   └── references/
+│   └── docs/                     # Bộ template tài liệu gốc (00_MINDMAP … 08_RELEASE)
 ├── Lab 1/
-│   ├── docs/                     # Hệ thống 7 file đặc tả Module 01
-│   ├── README.md
-│   └── test.py
+│   ├── docs/                     # Hệ thống 7 file đặc tả Module 01 (FashionMNIST MLP), requirements/, provenance.json
+│   ├── data/                     # FashionMNIST (Git LFS), prepare_data.py, data_pipeline.py, reports/
+│   ├── src/                      # model, model_io, train, evaluate, verify, demo, compare_runs, run_tracking
+│   ├── tests/                    # Test pipeline và train
+│   ├── tools/                    # check_provenance.py
+│   ├── outputs/                  # Kết quả từng run (smoke_001, run_001–004) và so sánh
+│   ├── checkpoints/              # 5 checkpoint mỗi run (Git LFS)
+│   ├── requirements.txt
+│   └── README.md
 ├── Lab 2/
 │   ├── docs/                     # Hệ thống 7 file đặc tả Module 02 (Pre-trained Neural Networks)
 │   ├── configs/                  # Tham số và 4 lần chạy
@@ -43,7 +48,7 @@ Lab/
 │   ├── reports/                  # metrics.json, figures/ (tạo khi chạy)
 │   ├── requirements.txt
 │   └── README.md
-└── README.md                     # Tài liệu điều phối tổng quan
+└── AGENTS.md                     # Tài liệu điều phối tổng quan (file này)
 ```
 
 ---
@@ -78,10 +83,10 @@ Trong mỗi thư mục `Lab 1`, `Lab 2`, `Lab 3`, hệ thống tài liệu đặ
 
 ## 🚀 Cách Bắt Đầu Làm Một Bài Lab Mới
 
-1. Mở thư mục `Lab X/`.
-2. Mở `Lab X/docs/01_DEFINE.md` và `02_REQUIREMENTS.md` để tóm tắt đề bài và tiêu chí đạt điểm.
-3. Kiểm tra môi trường tại `Lab X/docs/05_TOOLS.md` (cài đặt `torch`, `transformers`,...).
-4. Triển khai code trong notebook hoặc file script.
-5. Ghi nhận kết quả thực nghiệm vào `Lab X/docs/06_VERIFICATION.md`.
-6. Trước khi nộp, kiểm tra checklist hoàn thành tại `workflow/14-definition-of-done/GUIDE.md` và `Lab X/docs/08_RELEASE.md`.
+1. Tạo thư mục `Lab X/` theo cấu trúc của Lab 2/Lab 3 (`docs/`, `configs/`, `src/`, `tests/`, `notebooks/`, `reports/`).
+2. Soạn `Lab X/docs/lab_X_description.md` để tóm tắt đề bài, KPI và tiêu chí nghiệm thu; dùng `workflow/docs/01_DEFINE.md` và `02_REQUIREMENTS.md` làm template.
+3. Khai báo môi trường trong `Lab X/requirements.txt` (`torch`, `transformers`,...); tham khảo `workflow/docs/05_TOOLS.md`.
+4. Hoàn thiện `data.md`, `model.md`, `training.md`, rồi triển khai code trong `src/` và notebook.
+5. Ghi nhận kết quả thực nghiệm vào `Lab X/docs/evaluation.md` và `demo.md`; cập nhật `plan_progress_status.md`.
+6. Trước khi nộp, kiểm tra checklist tại `workflow/14-definition-of-done/GUIDE.md` và `workflow/docs/08_RELEASE.md`.
 

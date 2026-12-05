@@ -24,4 +24,4 @@ Mỗi chương được đóng gói thành một thư mục riêng biệt gồm 
 
 - **[Lab 1](../Lab%201/)**: Ứng dụng kiến thức **Chapter 01 & Chapter 02** (Xây dựng mạng MLP/CNN cơ bản trong PyTorch, phân loại ảnh, ma trận nhầm lẫn Confusion Matrix).
 - **[Lab 2](../Lab%202/)**: Ứng dụng kiến thức **Chapter 03 & Chapter 04** (Thử nghiệm các thuật toán tối ưu AdamW, RMSprop, kỹ thuật Batch Normalization, Dropout, chống Overfitting với Early Stopping).
-- **[Lab 3](../Lab%203/) & [`Lab_3 (1).ipynb`](../Lab_3%20(1).ipynb)**: Ứng dụng kiến thức **Chapter 04 & Chapter 06** (Fine-tuning mô hình Transformer `distilbert-base-uncased` với thư viện Hugging Face trên tập dữ liệu IMDB).
+- **[Lab 3](../Lab%203/) & [`Lab_3 (1).ipynb`](../Lab%203/notebooks/Lab_3%20(1).ipynb)**: Ứng dụng kiến thức **Chapter 04 & Chapter 06** (Fine-tuning mô hình Transformer `distilbert-base-uncased` với thư viện Hugging Face trên tập dữ liệu IMDB).
