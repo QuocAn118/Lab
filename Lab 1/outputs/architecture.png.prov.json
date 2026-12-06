@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "artifact": "outputs/architecture.png",
+  "sha256": "b148836c26ed5fe42d206401df8f3dab240c13a72461c0537bf23a5055b01819",
+  "bytes": 44778,
+  "produced_by": "../make_figures.py",
+  "created_by": "Quoc An",
+  "created_at": "2026-12-06T09:37:15+07:00",
+  "git": {
+    "commit": "fb0ac1db6e67526447e2990775856960cc60afbb",
+    "branch": "main",
+    "dirty": true,
+    "dirty_files": [
+      "?? \"Lab 1/outputs/architecture.png\"",
+      "?? \"Lab 1/outputs/confusion_matrix_run_004.png\"",
+      "?? \"Lab 1/outputs/confusion_matrix_run_004.png.prov.json\""
+    ]
+  },
+  "specs": [
+    {
+      "path": "docs/requirements/3_3_build_model.md",
+      "sha256": "125d392636e9e28faf1be4ec34fcafdf184d9e12f74051dc5ea9add070b4999d"
+    }
+  ],
+  "inputs": [],
+  "note": "Report diagram of FashionMLP; not training evidence",
+  "history": []
+}
